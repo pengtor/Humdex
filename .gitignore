@@ -1,0 +1,5 @@
+data/
+.venv/
+.direnv/
+result
+__pycache__/
