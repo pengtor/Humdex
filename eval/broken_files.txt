@@ -1,0 +1,6 @@
+98565	load failed: LibsndfileError: Unspecified internal error.
+98567	load failed: LibsndfileError: Unspecified internal error.
+98569	load failed: LibsndfileError: Unspecified internal error.
+99134	load failed: LibsndfileError: Error opening 'data/raw/fma_small/099/099134.mp3': File does not exist or is not a regular file (possibly a pipe?).
+108925	load failed: LibsndfileError: Error opening 'data/raw/fma_small/108/108925.mp3': File does not exist or is not a regular file (possibly a pipe?).
+133297	load failed: LibsndfileError: Error opening 'data/raw/fma_small/133/133297.mp3': File does not exist or is not a regular file (possibly a pipe?).
