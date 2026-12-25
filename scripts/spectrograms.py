@@ -1,16 +1,7 @@
-"""Save a mel spectrogram for one track from each of three FMA small genres.
-
-Run from the repo root:
-    uv run python scripts/spectrograms.py
-
-Images are written to figures/ as mel_<track_id>_<genre>.png.
-"""
-
 from pathlib import Path
 
 import matplotlib
 
-# Use a non-interactive backend so the script works without a display.
 matplotlib.use("Agg")
 import librosa
 import librosa.display
@@ -29,8 +20,6 @@ def audio_path(track_id):
     return AUDIO_DIR / name[:3] / f"{name}.mp3"
 
 
-# Pick the first three genres in alphabetical order, then the first loadable
-# track from each genre. This is deterministic, so reruns replace the same files.
 tracks = pd.read_csv(METADATA_DIR / "tracks.csv", header=[0, 1], index_col=0)
 small = tracks[tracks[("set", "subset")] == "small"]
 genres = sorted(small[("track", "genre_top")].dropna().unique())[:NUM_GENRES]
@@ -47,11 +36,8 @@ for genre in genres:
             continue
 
         try:
-            # mono=True is fine for a spectrogram; the original sample rate is
-            # kept with sr=None.
             y, sr = librosa.load(path, sr=None, mono=True)
-        except Exception as exc:  # noqa: BLE001 - skip corrupt files
-            # Skip unreadable/corrupt files and try the next track in the genre.
+        except (OSError, EOFError, RuntimeError, ValueError) as exc:
             print(f"Skipping {path.name}: {type(exc).__name__}: {exc}")
             continue
 
