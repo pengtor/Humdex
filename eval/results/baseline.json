@@ -2,8 +2,8 @@
   "run_name": "baseline",
   "model": "laion/larger_clap_music",
   "settings": {
-    "split": "test",
-    "queries_file": "eval/queries.json",
+    "split": "validation",
+    "queries_file": "eval/queries_validation.json",
     "precision_k": 10,
     "index": "data/processed/faiss.index",
     "num_indexed_tracks": 7994,
@@ -14,32 +14,32 @@
   },
   "summary": {
     "all": {
-      "num_queries": 33,
-      "precision_at_10": 0.09393939393939395,
-      "random_precision_at_10": 0.10124999999999999,
-      "map": 0.11156415136960773,
-      "random_map": 0.10829427906232424
+      "num_queries": 30,
+      "precision_at_10": 0.10666666666666667,
+      "random_precision_at_10": 0.10549999999999997,
+      "map": 0.11711764357428134,
+      "random_map": 0.11251096814603506
     },
     "genre": {
       "num_queries": 24,
       "precision_at_10": 0.125,
       "random_precision_at_10": 0.125,
-      "map": 0.13666551671943405,
+      "map": 0.13693401810416417,
       "random_map": 0.13185812982423778
     },
     "tag": {
-      "num_queries": 5,
+      "num_queries": 2,
       "precision_at_10": 0.0,
-      "random_precision_at_10": 0.03025,
-      "map": 0.04126013175123018,
-      "random_map": 0.037850767310919554
+      "random_precision_at_10": 0.0225,
+      "map": 0.021362748921868586,
+      "random_map": 0.03016151074650566
     },
     "mood": {
       "num_queries": 4,
-      "precision_at_10": 0.025,
-      "random_precision_at_10": 0.0475,
-      "map": 0.048835983793621675,
-      "random_map": 0.05496556418009886
+      "precision_at_10": 0.05,
+      "random_precision_at_10": 0.03,
+      "map": 0.04609684372119072,
+      "random_map": 0.03760272677658362
     }
   },
   "per_genre": {
@@ -47,162 +47,162 @@
       "num_queries": 3,
       "precision_at_10": 0.0,
       "random_precision_at_10": 0.125,
-      "map": 0.11727205994100272,
+      "map": 0.15526431488821746,
       "random_map": 0.13185812982423778
     },
     "Experimental": {
       "num_queries": 3,
-      "precision_at_10": 0.3,
+      "precision_at_10": 0.0,
       "random_precision_at_10": 0.125,
-      "map": 0.18423528847975482,
+      "map": 0.15549633160053972,
       "random_map": 0.13185812982423778
     },
     "Folk": {
       "num_queries": 3,
-      "precision_at_10": 0.3,
+      "precision_at_10": 0.0,
       "random_precision_at_10": 0.125,
-      "map": 0.09632155706246397,
+      "map": 0.11149637402599195,
       "random_map": 0.13185812982423778
     },
     "Hip-Hop": {
       "num_queries": 3,
-      "precision_at_10": 0.0,
+      "precision_at_10": 0.13333333333333333,
       "random_precision_at_10": 0.125,
-      "map": 0.15714355789346715,
+      "map": 0.11890343039935307,
       "random_map": 0.13185812982423778
     },
     "Instrumental": {
       "num_queries": 3,
-      "precision_at_10": 0.20000000000000004,
+      "precision_at_10": 0.13333333333333333,
       "random_precision_at_10": 0.125,
-      "map": 0.1319062330053223,
+      "map": 0.11354454152030925,
       "random_map": 0.13185812982423778
     },
     "International": {
       "num_queries": 3,
-      "precision_at_10": 0.0,
+      "precision_at_10": 0.3666666666666667,
       "random_precision_at_10": 0.125,
-      "map": 0.1592461545411081,
+      "map": 0.19622318675548236,
       "random_map": 0.13185812982423778
     },
     "Pop": {
       "num_queries": 3,
-      "precision_at_10": 0.0,
+      "precision_at_10": 0.10000000000000002,
       "random_precision_at_10": 0.125,
-      "map": 0.1368203326406777,
+      "map": 0.1368598148188568,
       "random_map": 0.13185812982423778
     },
     "Rock": {
       "num_queries": 3,
-      "precision_at_10": 0.20000000000000004,
+      "precision_at_10": 0.26666666666666666,
       "random_precision_at_10": 0.125,
-      "map": 0.11037895019167572,
+      "map": 0.10768415082456273,
       "random_map": 0.13185812982423778
     }
   },
   "phrasings": {
     "plain": {
       "num_queries": 8,
-      "precision_at_10": 0.125,
+      "precision_at_10": 0.1375,
       "random_precision_at_10": 0.125,
-      "map": 0.13693763600031233,
+      "map": 0.1377488723458774,
       "random_map": 0.13185812982423778
     },
     "music": {
       "num_queries": 8,
       "precision_at_10": 0.125,
       "random_precision_at_10": 0.125,
-      "map": 0.13659912467119983,
+      "map": 0.136943507841468,
       "random_map": 0.13185812982423778
     },
     "song": {
       "num_queries": 8,
-      "precision_at_10": 0.125,
+      "precision_at_10": 0.1125,
       "random_precision_at_10": 0.125,
-      "map": 0.13645978948679,
+      "map": 0.1361096741251471,
       "random_map": 0.13185812982423778
     }
   },
   "genre_confusion": {
     "Electronic": {
       "Electronic": 0,
-      "Experimental": 9,
-      "Folk": 8,
-      "Hip-Hop": 1,
-      "Instrumental": 6,
-      "International": 0,
-      "Pop": 0,
-      "Rock": 6
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 6,
+      "Instrumental": 3,
+      "International": 9,
+      "Pop": 3,
+      "Rock": 9
     },
     "Experimental": {
       "Electronic": 0,
-      "Experimental": 9,
-      "Folk": 9,
-      "Hip-Hop": 0,
-      "Instrumental": 6,
-      "International": 0,
-      "Pop": 0,
-      "Rock": 6
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 5,
+      "Instrumental": 3,
+      "International": 12,
+      "Pop": 3,
+      "Rock": 7
     },
     "Folk": {
       "Electronic": 0,
-      "Experimental": 9,
-      "Folk": 9,
-      "Hip-Hop": 0,
-      "Instrumental": 6,
-      "International": 0,
-      "Pop": 0,
-      "Rock": 6
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 5,
+      "Instrumental": 3,
+      "International": 11,
+      "Pop": 3,
+      "Rock": 8
     },
     "Hip-Hop": {
       "Electronic": 0,
-      "Experimental": 9,
-      "Folk": 9,
-      "Hip-Hop": 0,
-      "Instrumental": 6,
-      "International": 0,
-      "Pop": 0,
-      "Rock": 6
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 4,
+      "Instrumental": 3,
+      "International": 11,
+      "Pop": 3,
+      "Rock": 9
     },
     "Instrumental": {
       "Electronic": 0,
-      "Experimental": 9,
-      "Folk": 9,
-      "Hip-Hop": 0,
-      "Instrumental": 6,
-      "International": 0,
-      "Pop": 0,
-      "Rock": 6
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 5,
+      "Instrumental": 4,
+      "International": 10,
+      "Pop": 3,
+      "Rock": 8
     },
     "International": {
       "Electronic": 0,
-      "Experimental": 9,
-      "Folk": 9,
-      "Hip-Hop": 0,
-      "Instrumental": 6,
-      "International": 0,
-      "Pop": 0,
-      "Rock": 6
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 5,
+      "Instrumental": 4,
+      "International": 11,
+      "Pop": 3,
+      "Rock": 7
     },
     "Pop": {
       "Electronic": 0,
-      "Experimental": 9,
-      "Folk": 9,
-      "Hip-Hop": 0,
-      "Instrumental": 6,
-      "International": 0,
-      "Pop": 0,
-      "Rock": 6
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 4,
+      "Instrumental": 3,
+      "International": 10,
+      "Pop": 3,
+      "Rock": 10
     },
     "Rock": {
       "Electronic": 0,
-      "Experimental": 9,
-      "Folk": 8,
-      "Hip-Hop": 0,
-      "Instrumental": 6,
-      "International": 1,
-      "Pop": 0,
-      "Rock": 6
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 5,
+      "Instrumental": 3,
+      "International": 11,
+      "Pop": 3,
+      "Rock": 8
     }
   },
   "per_query": [
@@ -214,7 +214,7 @@
       "phrasing": "plain",
       "num_relevant": 100,
       "precision_at_10": 0.0,
-      "average_precision": 0.117498202930015,
+      "average_precision": 0.15596343384405634,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -226,7 +226,7 @@
       "phrasing": "music",
       "num_relevant": 100,
       "precision_at_10": 0.0,
-      "average_precision": 0.11744719078098288,
+      "average_precision": 0.15668418767326553,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -238,7 +238,7 @@
       "phrasing": "song",
       "num_relevant": 100,
       "precision_at_10": 0.0,
-      "average_precision": 0.11687078611201031,
+      "average_precision": 0.1531453231473305,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -249,8 +249,8 @@
       "genre": "Experimental",
       "phrasing": "plain",
       "num_relevant": 100,
-      "precision_at_10": 0.3,
-      "average_precision": 0.1860468163330692,
+      "precision_at_10": 0.0,
+      "average_precision": 0.15586804994034412,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -261,8 +261,8 @@
       "genre": "Experimental",
       "phrasing": "music",
       "num_relevant": 100,
-      "precision_at_10": 0.3,
-      "average_precision": 0.18325216457318466,
+      "precision_at_10": 0.0,
+      "average_precision": 0.15433019488320115,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -273,8 +273,8 @@
       "genre": "Experimental",
       "phrasing": "song",
       "num_relevant": 100,
-      "precision_at_10": 0.3,
-      "average_precision": 0.18340688453301066,
+      "precision_at_10": 0.0,
+      "average_precision": 0.15629074997807385,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -285,8 +285,8 @@
       "genre": "Folk",
       "phrasing": "plain",
       "num_relevant": 100,
-      "precision_at_10": 0.3,
-      "average_precision": 0.09630310416235031,
+      "precision_at_10": 0.0,
+      "average_precision": 0.11051855782724257,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -297,8 +297,8 @@
       "genre": "Folk",
       "phrasing": "music",
       "num_relevant": 100,
-      "precision_at_10": 0.3,
-      "average_precision": 0.09682549880909899,
+      "precision_at_10": 0.0,
+      "average_precision": 0.1116471495756985,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -309,8 +309,8 @@
       "genre": "Folk",
       "phrasing": "song",
       "num_relevant": 100,
-      "precision_at_10": 0.3,
-      "average_precision": 0.09583606821594262,
+      "precision_at_10": 0.0,
+      "average_precision": 0.11232341467503484,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -321,8 +321,8 @@
       "genre": "Hip-Hop",
       "phrasing": "plain",
       "num_relevant": 100,
-      "precision_at_10": 0.0,
-      "average_precision": 0.15656417352965998,
+      "precision_at_10": 0.2,
+      "average_precision": 0.11924822201569682,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -333,8 +333,8 @@
       "genre": "Hip-Hop",
       "phrasing": "music",
       "num_relevant": 100,
-      "precision_at_10": 0.0,
-      "average_precision": 0.15707598411214443,
+      "precision_at_10": 0.1,
+      "average_precision": 0.11911166094093666,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -345,8 +345,8 @@
       "genre": "Hip-Hop",
       "phrasing": "song",
       "num_relevant": 100,
-      "precision_at_10": 0.0,
-      "average_precision": 0.157790516038597,
+      "precision_at_10": 0.1,
+      "average_precision": 0.11835040824142574,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -357,8 +357,8 @@
       "genre": "Instrumental",
       "phrasing": "plain",
       "num_relevant": 100,
-      "precision_at_10": 0.2,
-      "average_precision": 0.13270423418312544,
+      "precision_at_10": 0.1,
+      "average_precision": 0.11402427731542372,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -370,7 +370,7 @@
       "phrasing": "music",
       "num_relevant": 100,
       "precision_at_10": 0.2,
-      "average_precision": 0.1321209553156201,
+      "average_precision": 0.11412681379966787,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -381,8 +381,8 @@
       "genre": "Instrumental",
       "phrasing": "song",
       "num_relevant": 100,
-      "precision_at_10": 0.2,
-      "average_precision": 0.13089350951722134,
+      "precision_at_10": 0.1,
+      "average_precision": 0.11248253344583618,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -393,8 +393,8 @@
       "genre": "International",
       "phrasing": "plain",
       "num_relevant": 100,
-      "precision_at_10": 0.0,
-      "average_precision": 0.1600966773138965,
+      "precision_at_10": 0.4,
+      "average_precision": 0.201231962937415,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -405,8 +405,8 @@
       "genre": "International",
       "phrasing": "music",
       "num_relevant": 100,
-      "precision_at_10": 0.0,
-      "average_precision": 0.15852186236472568,
+      "precision_at_10": 0.3,
+      "average_precision": 0.1956755286322579,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -417,8 +417,8 @@
       "genre": "International",
       "phrasing": "song",
       "num_relevant": 100,
-      "precision_at_10": 0.0,
-      "average_precision": 0.15911992394470212,
+      "precision_at_10": 0.4,
+      "average_precision": 0.19176206869677428,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -429,8 +429,8 @@
       "genre": "Pop",
       "phrasing": "plain",
       "num_relevant": 100,
-      "precision_at_10": 0.0,
-      "average_precision": 0.1365403344528813,
+      "precision_at_10": 0.1,
+      "average_precision": 0.1363248300855664,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -441,8 +441,8 @@
       "genre": "Pop",
       "phrasing": "music",
       "num_relevant": 100,
-      "precision_at_10": 0.0,
-      "average_precision": 0.13694281289004218,
+      "precision_at_10": 0.1,
+      "average_precision": 0.13630032194027195,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -453,8 +453,8 @@
       "genre": "Pop",
       "phrasing": "song",
       "num_relevant": 100,
-      "precision_at_10": 0.0,
-      "average_precision": 0.13697785057910958,
+      "precision_at_10": 0.1,
+      "average_precision": 0.13795429243073212,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -465,8 +465,8 @@
       "genre": "Rock",
       "phrasing": "plain",
       "num_relevant": 100,
-      "precision_at_10": 0.2,
-      "average_precision": 0.10974754509750106,
+      "precision_at_10": 0.3,
+      "average_precision": 0.10881164480127435,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -477,8 +477,8 @@
       "genre": "Rock",
       "phrasing": "music",
       "num_relevant": 100,
-      "precision_at_10": 0.2,
-      "average_precision": 0.11060652852379964,
+      "precision_at_10": 0.3,
+      "average_precision": 0.10767220528644444,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
@@ -490,108 +490,75 @@
       "phrasing": "song",
       "num_relevant": 100,
       "precision_at_10": 0.2,
-      "average_precision": 0.11078277695372649,
+      "average_precision": 0.10656860238596938,
       "random_precision_at_10": 0.125,
       "random_average_precision": 0.13185812982423778
     },
     {
       "id": "tag_01",
       "type": "tag",
-      "query": "celtic",
-      "tag": "celtic",
-      "num_relevant": 27,
+      "query": "electronic",
+      "tag": "electronic",
+      "num_relevant": 20,
       "precision_at_10": 0.0,
-      "average_precision": 0.047296161051794385,
-      "random_precision_at_10": 0.03375,
-      "random_average_precision": 0.0413233347916226
+      "average_precision": 0.02738583311510359,
+      "random_precision_at_10": 0.025,
+      "random_average_precision": 0.03264191608986498
     },
     {
       "id": "tag_02",
       "type": "tag",
-      "query": "irish",
-      "tag": "irish",
-      "num_relevant": 27,
+      "query": "8bit",
+      "tag": "8bit",
+      "num_relevant": 16,
       "precision_at_10": 0.0,
-      "average_precision": 0.047147482828092856,
-      "random_precision_at_10": 0.03375,
-      "random_average_precision": 0.0413233347916226
-    },
-    {
-      "id": "tag_03",
-      "type": "tag",
-      "query": "slainte",
-      "tag": "slainte",
-      "num_relevant": 27,
-      "precision_at_10": 0.0,
-      "average_precision": 0.04898115224400869,
-      "random_precision_at_10": 0.03375,
-      "random_average_precision": 0.0413233347916226
-    },
-    {
-      "id": "tag_04",
-      "type": "tag",
-      "query": "ireland",
-      "tag": "ireland",
-      "num_relevant": 25,
-      "precision_at_10": 0.0,
-      "average_precision": 0.04645196746236386,
-      "random_precision_at_10": 0.03125,
-      "random_average_precision": 0.03884292944826328
-    },
-    {
-      "id": "tag_05",
-      "type": "tag",
-      "query": "ambient",
-      "tag": "ambient",
-      "num_relevant": 15,
-      "precision_at_10": 0.0,
-      "average_precision": 0.016423895169891158,
-      "random_precision_at_10": 0.01875,
-      "random_average_precision": 0.026440902731466678
+      "average_precision": 0.01533966472863358,
+      "random_precision_at_10": 0.02,
+      "random_average_precision": 0.027681105403146337
     },
     {
       "id": "mood_energy_high",
       "type": "mood",
       "query": "energetic music",
       "mood": "energy_high",
-      "num_relevant": 38,
-      "precision_at_10": 0.0,
-      "average_precision": 0.03524439503785888,
-      "random_precision_at_10": 0.0475,
-      "random_average_precision": 0.05496556418009886
+      "num_relevant": 24,
+      "precision_at_10": 0.1,
+      "average_precision": 0.04590277690288127,
+      "random_precision_at_10": 0.03,
+      "random_average_precision": 0.03760272677658362
     },
     {
       "id": "mood_energy_low",
       "type": "mood",
       "query": "calm music",
       "mood": "energy_low",
-      "num_relevant": 38,
+      "num_relevant": 24,
       "precision_at_10": 0.0,
-      "average_precision": 0.06253372972277677,
-      "random_precision_at_10": 0.0475,
-      "random_average_precision": 0.05496556418009886
+      "average_precision": 0.05069155257608179,
+      "random_precision_at_10": 0.03,
+      "random_average_precision": 0.03760272677658362
     },
     {
       "id": "mood_valence_high",
       "type": "mood",
       "query": "happy music",
       "mood": "valence_high",
-      "num_relevant": 38,
-      "precision_at_10": 0.0,
-      "average_precision": 0.052388724455489845,
-      "random_precision_at_10": 0.0475,
-      "random_average_precision": 0.05496556418009886
+      "num_relevant": 24,
+      "precision_at_10": 0.1,
+      "average_precision": 0.05223526521076107,
+      "random_precision_at_10": 0.03,
+      "random_average_precision": 0.03760272677658362
     },
     {
       "id": "mood_valence_low",
       "type": "mood",
       "query": "sad music",
       "mood": "valence_low",
-      "num_relevant": 38,
-      "precision_at_10": 0.1,
-      "average_precision": 0.0451770859583612,
-      "random_precision_at_10": 0.0475,
-      "random_average_precision": 0.05496556418009886
+      "num_relevant": 24,
+      "precision_at_10": 0.0,
+      "average_precision": 0.03555778019503874,
+      "random_precision_at_10": 0.03,
+      "random_average_precision": 0.03760272677658362
     }
   ]
 }
