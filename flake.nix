@@ -9,7 +9,7 @@
       pkgs = nixpkgs.legacyPackages.${system};
     in {
       devShells.${system}.default = pkgs.mkShell {
-        packages = with pkgs; [ python312 uv ffmpeg just git ];
+        packages = with pkgs; [ python312 uv ffmpeg just git mpv ];
 
         UV_PYTHON = "${pkgs.python312}/bin/python3.12";
         UV_PYTHON_DOWNLOADS = "never";
