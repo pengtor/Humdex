@@ -12,3 +12,9 @@ index:
 # Example: just search "chill piano lo-fi" --k 10
 search query *args:
     uv run python scripts/search.py "{{query}}" {{args}}
+
+eval *args:
+    uv run python scripts/evaluate.py {{args}}
+
+compare *args:
+    uv run python scripts/compare_runs.py {{args}}

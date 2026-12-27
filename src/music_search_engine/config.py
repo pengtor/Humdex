@@ -11,7 +11,12 @@ AUDIO_DIR = DATA_DIR / "raw" / "fma_small"
 PROCESSED_DIR = DATA_DIR / "processed"
 
 TRACKS_CSV = METADATA_DIR / "tracks.csv"
+ECHONEST_CSV = METADATA_DIR / "echonest.csv"
 BROKEN_FILES = Path("eval/broken_files.txt")
+
+EVAL_DIR = Path("eval")
+QUERIES_PATH = EVAL_DIR / "queries.json"
+RESULTS_DIR = EVAL_DIR / "results"
 
 EMBEDDINGS_PATH = PROCESSED_DIR / "audio_embeddings.npy"
 TRACK_IDS_PATH = PROCESSED_DIR / "track_ids.npy"
