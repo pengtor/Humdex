@@ -5,7 +5,6 @@ from .config import INDEX_PATH
 
 
 def build_faiss_index(embeddings):
-    # IndexFlatIP on normalized vectors gives cosine similarity.
     vectors = np.array(embeddings, dtype=np.float32, copy=True)
     faiss.normalize_L2(vectors)
 

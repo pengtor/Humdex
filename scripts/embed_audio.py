@@ -43,12 +43,10 @@ def main():
         all_track_ids[: args.limit] if args.limit is not None else all_track_ids
     )
 
-    # The two .npy files are the checkpoint and must stay in sync.
     if EMBEDDINGS_PATH.exists() and TRACK_IDS_PATH.exists():
         embeddings, saved_ids = load_embeddings()
         done_ids = [int(track_id) for track_id in saved_ids]
 
-        # Resume only when the saved tracks are in the normal FMA order.
         if done_ids != all_track_ids[: len(done_ids)]:
             raise SystemExit(
                 "Existing track_ids.npy is not a prefix of the FMA small order. "
@@ -71,7 +69,6 @@ def main():
 
     print(f"Tracks to embed: {len(remaining)}")
 
-    # Model loading can download weights the first time.
     start = time.perf_counter()
     model, processor, device = load_clap()
     load_end = time.perf_counter()

@@ -27,7 +27,6 @@ def load_embeddings():
 
 
 def save_embeddings(embeddings, track_ids):
-    # Write through temp files so an interrupted save cannot corrupt the checkpoint.
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     _atomic_save(EMBEDDINGS_PATH, np.asarray(embeddings, dtype=np.float32))
     _atomic_save(TRACK_IDS_PATH, np.asarray(track_ids, dtype=np.int64))

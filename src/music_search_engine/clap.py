@@ -6,7 +6,6 @@ from .config import MODEL_NAME, SAMPLE_RATE
 
 
 def load_clap():
-    # Use CUDA automatically when it is available.
     device = "cuda" if torch.cuda.is_available() else "cpu"
     processor = ClapProcessor.from_pretrained(MODEL_NAME)
     model = ClapModel.from_pretrained(MODEL_NAME).to(device)
@@ -15,7 +14,6 @@ def load_clap():
 
 
 def _pooler(output):
-    # transformers 5 returns a model output with pooler_output.
     return output.pooler_output if hasattr(output, "pooler_output") else output
 
 

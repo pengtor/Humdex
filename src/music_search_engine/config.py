@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
 
-# Keep the CLAP download on the data drive, off the nearly-full root partition.
 HF_HOME = "/mnt/windows/hf_cache"
 os.environ.setdefault("HF_HOME", HF_HOME)
 
