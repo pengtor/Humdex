@@ -28,7 +28,9 @@ def main():
         settings = result.get("settings", {})
         print(
             f"{path.stem}: model={result.get('model')} "
-            f"split={settings.get('split')} queries={settings.get('queries_file')}"
+            f"split={settings.get('split')} "
+            f"prompt={settings.get('prompt_mode')} "
+            f"index={settings.get('index')}"
         )
 
     rows = {}

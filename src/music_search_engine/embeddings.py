@@ -28,11 +28,13 @@ def load_embeddings():
 
 def save_embeddings(embeddings, track_ids):
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    _atomic_save(EMBEDDINGS_PATH, np.asarray(embeddings, dtype=np.float32))
-    _atomic_save(TRACK_IDS_PATH, np.asarray(track_ids, dtype=np.int64))
+    save_array(EMBEDDINGS_PATH, embeddings, np.float32)
+    save_array(TRACK_IDS_PATH, track_ids, np.int64)
 
 
-def _atomic_save(path, array):
+def save_array(path, array, dtype=np.float32):
+    """Write a numpy array atomically so interrupted runs keep a valid file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + ".tmp.npy")
-    np.save(temp, array)
+    np.save(temp, np.asarray(array, dtype=dtype))
     temp.replace(path)

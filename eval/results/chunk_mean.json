@@ -1,0 +1,571 @@
+{
+  "run_name": "chunk_mean",
+  "model": "openmirlab/larger_clap_music",
+  "settings": {
+    "split": "validation",
+    "queries_file": "eval/queries_validation.json",
+    "precision_k": 10,
+    "index": "data/processed/chunks_larger_fixed/faiss_mean.index",
+    "prompt_mode": "ensemble",
+    "prompt_templates": {
+      "raw": "{q}",
+      "music": "{q} music",
+      "sounds": "a song that sounds {q}",
+      "this-track": "This is a {q} track."
+    },
+    "num_indexed_tracks": 7994,
+    "num_split_tracks": 800,
+    "num_searchable_split_tracks": 800,
+    "embedding_dim": 512,
+    "device": "cpu"
+  },
+  "summary": {
+    "all": {
+      "num_queries": 30,
+      "precision_at_10": 0.45333333333333325,
+      "random_precision_at_10": 0.10549999999999997,
+      "map": 0.3544727719818186,
+      "random_map": 0.11251096814603506
+    },
+    "genre": {
+      "num_queries": 24,
+      "precision_at_10": 0.5499999999999999,
+      "random_precision_at_10": 0.125,
+      "map": 0.41065752125561544,
+      "random_map": 0.13185812982423778
+    },
+    "tag": {
+      "num_queries": 2,
+      "precision_at_10": 0.15000000000000002,
+      "random_precision_at_10": 0.0225,
+      "map": 0.2850884592824567,
+      "random_map": 0.03016151074650566
+    },
+    "mood": {
+      "num_queries": 4,
+      "precision_at_10": 0.025,
+      "random_precision_at_10": 0.03,
+      "map": 0.05205643268871876,
+      "random_map": 0.03760272677658362
+    }
+  },
+  "per_genre": {
+    "Electronic": {
+      "num_queries": 3,
+      "precision_at_10": 0.7333333333333334,
+      "random_precision_at_10": 0.125,
+      "map": 0.383596015619307,
+      "random_map": 0.13185812982423778
+    },
+    "Experimental": {
+      "num_queries": 3,
+      "precision_at_10": 0.16666666666666666,
+      "random_precision_at_10": 0.125,
+      "map": 0.2189721203275885,
+      "random_map": 0.13185812982423778
+    },
+    "Folk": {
+      "num_queries": 3,
+      "precision_at_10": 0.4666666666666666,
+      "random_precision_at_10": 0.125,
+      "map": 0.4012398027199057,
+      "random_map": 0.13185812982423778
+    },
+    "Hip-Hop": {
+      "num_queries": 3,
+      "precision_at_10": 0.9666666666666667,
+      "random_precision_at_10": 0.125,
+      "map": 0.7266321900159571,
+      "random_map": 0.13185812982423778
+    },
+    "Instrumental": {
+      "num_queries": 3,
+      "precision_at_10": 0.5,
+      "random_precision_at_10": 0.125,
+      "map": 0.4360701822636172,
+      "random_map": 0.13185812982423778
+    },
+    "International": {
+      "num_queries": 3,
+      "precision_at_10": 0.5666666666666668,
+      "random_precision_at_10": 0.125,
+      "map": 0.37238898264617415,
+      "random_map": 0.13185812982423778
+    },
+    "Pop": {
+      "num_queries": 3,
+      "precision_at_10": 0.06666666666666667,
+      "random_precision_at_10": 0.125,
+      "map": 0.12227840074238883,
+      "random_map": 0.13185812982423778
+    },
+    "Rock": {
+      "num_queries": 3,
+      "precision_at_10": 0.9333333333333332,
+      "random_precision_at_10": 0.125,
+      "map": 0.6240824757099854,
+      "random_map": 0.13185812982423778
+    }
+  },
+  "phrasings": {
+    "plain": {
+      "num_queries": 8,
+      "precision_at_10": 0.5625,
+      "random_precision_at_10": 0.125,
+      "map": 0.4032380256093479,
+      "random_map": 0.13185812982423778
+    },
+    "music": {
+      "num_queries": 8,
+      "precision_at_10": 0.525,
+      "random_precision_at_10": 0.125,
+      "map": 0.4130223500579798,
+      "random_map": 0.13185812982423778
+    },
+    "song": {
+      "num_queries": 8,
+      "precision_at_10": 0.5625,
+      "random_precision_at_10": 0.125,
+      "map": 0.4157121880995187,
+      "random_map": 0.13185812982423778
+    }
+  },
+  "genre_confusion": {
+    "Electronic": {
+      "Electronic": 22,
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 5,
+      "Instrumental": 0,
+      "International": 0,
+      "Pop": 3,
+      "Rock": 0
+    },
+    "Experimental": {
+      "Electronic": 15,
+      "Experimental": 5,
+      "Folk": 0,
+      "Hip-Hop": 1,
+      "Instrumental": 3,
+      "International": 3,
+      "Pop": 3,
+      "Rock": 0
+    },
+    "Folk": {
+      "Electronic": 0,
+      "Experimental": 1,
+      "Folk": 14,
+      "Hip-Hop": 0,
+      "Instrumental": 0,
+      "International": 14,
+      "Pop": 0,
+      "Rock": 1
+    },
+    "Hip-Hop": {
+      "Electronic": 0,
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 29,
+      "Instrumental": 0,
+      "International": 0,
+      "Pop": 1,
+      "Rock": 0
+    },
+    "Instrumental": {
+      "Electronic": 4,
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 0,
+      "Instrumental": 15,
+      "International": 1,
+      "Pop": 1,
+      "Rock": 9
+    },
+    "International": {
+      "Electronic": 3,
+      "Experimental": 2,
+      "Folk": 0,
+      "Hip-Hop": 2,
+      "Instrumental": 3,
+      "International": 17,
+      "Pop": 3,
+      "Rock": 0
+    },
+    "Pop": {
+      "Electronic": 2,
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 26,
+      "Instrumental": 0,
+      "International": 0,
+      "Pop": 2,
+      "Rock": 0
+    },
+    "Rock": {
+      "Electronic": 0,
+      "Experimental": 0,
+      "Folk": 0,
+      "Hip-Hop": 0,
+      "Instrumental": 0,
+      "International": 2,
+      "Pop": 0,
+      "Rock": 28
+    }
+  },
+  "per_query": [
+    {
+      "id": "genre_01_plain",
+      "type": "genre",
+      "query": "electronic",
+      "genre": "Electronic",
+      "phrasing": "plain",
+      "num_relevant": 100,
+      "precision_at_10": 0.7,
+      "average_precision": 0.3620590700143272,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_01_music",
+      "type": "genre",
+      "query": "electronic music",
+      "genre": "Electronic",
+      "phrasing": "music",
+      "num_relevant": 100,
+      "precision_at_10": 0.8,
+      "average_precision": 0.3716124986981359,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_01_song",
+      "type": "genre",
+      "query": "a electronic song",
+      "genre": "Electronic",
+      "phrasing": "song",
+      "num_relevant": 100,
+      "precision_at_10": 0.7,
+      "average_precision": 0.41711647814545805,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_02_plain",
+      "type": "genre",
+      "query": "experimental",
+      "genre": "Experimental",
+      "phrasing": "plain",
+      "num_relevant": 100,
+      "precision_at_10": 0.2,
+      "average_precision": 0.2201816303162854,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_02_music",
+      "type": "genre",
+      "query": "experimental music",
+      "genre": "Experimental",
+      "phrasing": "music",
+      "num_relevant": 100,
+      "precision_at_10": 0.3,
+      "average_precision": 0.24878808657793502,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_02_song",
+      "type": "genre",
+      "query": "a experimental song",
+      "genre": "Experimental",
+      "phrasing": "song",
+      "num_relevant": 100,
+      "precision_at_10": 0.0,
+      "average_precision": 0.18794664408854506,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_03_plain",
+      "type": "genre",
+      "query": "folk",
+      "genre": "Folk",
+      "phrasing": "plain",
+      "num_relevant": 100,
+      "precision_at_10": 0.7,
+      "average_precision": 0.47427221085408383,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_03_music",
+      "type": "genre",
+      "query": "folk music",
+      "genre": "Folk",
+      "phrasing": "music",
+      "num_relevant": 100,
+      "precision_at_10": 0.0,
+      "average_precision": 0.20696747437164018,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_03_song",
+      "type": "genre",
+      "query": "a folk song",
+      "genre": "Folk",
+      "phrasing": "song",
+      "num_relevant": 100,
+      "precision_at_10": 0.7,
+      "average_precision": 0.5224797229339933,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_04_plain",
+      "type": "genre",
+      "query": "hip-hop",
+      "genre": "Hip-Hop",
+      "phrasing": "plain",
+      "num_relevant": 100,
+      "precision_at_10": 1.0,
+      "average_precision": 0.7331690492817202,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_04_music",
+      "type": "genre",
+      "query": "hip-hop music",
+      "genre": "Hip-Hop",
+      "phrasing": "music",
+      "num_relevant": 100,
+      "precision_at_10": 1.0,
+      "average_precision": 0.7568641583045302,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_04_song",
+      "type": "genre",
+      "query": "a hip-hop song",
+      "genre": "Hip-Hop",
+      "phrasing": "song",
+      "num_relevant": 100,
+      "precision_at_10": 0.9,
+      "average_precision": 0.6898633624616213,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_05_plain",
+      "type": "genre",
+      "query": "instrumental",
+      "genre": "Instrumental",
+      "phrasing": "plain",
+      "num_relevant": 100,
+      "precision_at_10": 0.6,
+      "average_precision": 0.4258623799121205,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_05_music",
+      "type": "genre",
+      "query": "instrumental music",
+      "genre": "Instrumental",
+      "phrasing": "music",
+      "num_relevant": 100,
+      "precision_at_10": 0.4,
+      "average_precision": 0.44993014106959955,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_05_song",
+      "type": "genre",
+      "query": "a instrumental song",
+      "genre": "Instrumental",
+      "phrasing": "song",
+      "num_relevant": 100,
+      "precision_at_10": 0.5,
+      "average_precision": 0.4324180258091315,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_06_plain",
+      "type": "genre",
+      "query": "international",
+      "genre": "International",
+      "phrasing": "plain",
+      "num_relevant": 100,
+      "precision_at_10": 0.3,
+      "average_precision": 0.2581614210228349,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_06_music",
+      "type": "genre",
+      "query": "international music",
+      "genre": "International",
+      "phrasing": "music",
+      "num_relevant": 100,
+      "precision_at_10": 0.8,
+      "average_precision": 0.48199399003208354,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_06_song",
+      "type": "genre",
+      "query": "a international song",
+      "genre": "International",
+      "phrasing": "song",
+      "num_relevant": 100,
+      "precision_at_10": 0.6,
+      "average_precision": 0.37701153688360395,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_07_plain",
+      "type": "genre",
+      "query": "pop",
+      "genre": "Pop",
+      "phrasing": "plain",
+      "num_relevant": 100,
+      "precision_at_10": 0.1,
+      "average_precision": 0.12383121794251242,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_07_music",
+      "type": "genre",
+      "query": "pop music",
+      "genre": "Pop",
+      "phrasing": "music",
+      "num_relevant": 100,
+      "precision_at_10": 0.0,
+      "average_precision": 0.12206824096578307,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_07_song",
+      "type": "genre",
+      "query": "a pop song",
+      "genre": "Pop",
+      "phrasing": "song",
+      "num_relevant": 100,
+      "precision_at_10": 0.1,
+      "average_precision": 0.12093574331887094,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_08_plain",
+      "type": "genre",
+      "query": "rock",
+      "genre": "Rock",
+      "phrasing": "plain",
+      "num_relevant": 100,
+      "precision_at_10": 0.9,
+      "average_precision": 0.6283672255308989,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_08_music",
+      "type": "genre",
+      "query": "rock music",
+      "genre": "Rock",
+      "phrasing": "music",
+      "num_relevant": 100,
+      "precision_at_10": 0.9,
+      "average_precision": 0.6659542104441314,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "genre_08_song",
+      "type": "genre",
+      "query": "a rock song",
+      "genre": "Rock",
+      "phrasing": "song",
+      "num_relevant": 100,
+      "precision_at_10": 1.0,
+      "average_precision": 0.5779259911549259,
+      "random_precision_at_10": 0.125,
+      "random_average_precision": 0.13185812982423778
+    },
+    {
+      "id": "tag_01",
+      "type": "tag",
+      "query": "electronic",
+      "tag": "electronic",
+      "num_relevant": 20,
+      "precision_at_10": 0.1,
+      "average_precision": 0.08531649037660624,
+      "random_precision_at_10": 0.025,
+      "random_average_precision": 0.03264191608986498
+    },
+    {
+      "id": "tag_02",
+      "type": "tag",
+      "query": "8bit",
+      "tag": "8bit",
+      "num_relevant": 16,
+      "precision_at_10": 0.2,
+      "average_precision": 0.4848604281883071,
+      "random_precision_at_10": 0.02,
+      "random_average_precision": 0.027681105403146337
+    },
+    {
+      "id": "mood_energy_high",
+      "type": "mood",
+      "query": "energetic music",
+      "mood": "energy_high",
+      "num_relevant": 24,
+      "precision_at_10": 0.1,
+      "average_precision": 0.08769388836193472,
+      "random_precision_at_10": 0.03,
+      "random_average_precision": 0.03760272677658362
+    },
+    {
+      "id": "mood_energy_low",
+      "type": "mood",
+      "query": "calm music",
+      "mood": "energy_low",
+      "num_relevant": 24,
+      "precision_at_10": 0.0,
+      "average_precision": 0.040299206852532195,
+      "random_precision_at_10": 0.03,
+      "random_average_precision": 0.03760272677658362
+    },
+    {
+      "id": "mood_valence_high",
+      "type": "mood",
+      "query": "happy music",
+      "mood": "valence_high",
+      "num_relevant": 24,
+      "precision_at_10": 0.0,
+      "average_precision": 0.0364058020652988,
+      "random_precision_at_10": 0.03,
+      "random_average_precision": 0.03760272677658362
+    },
+    {
+      "id": "mood_valence_low",
+      "type": "mood",
+      "query": "sad music",
+      "mood": "valence_low",
+      "num_relevant": 24,
+      "precision_at_10": 0.0,
+      "average_precision": 0.04382683347510933,
+      "random_precision_at_10": 0.03,
+      "random_average_precision": 0.03760272677658362
+    }
+  ]
+}

@@ -13,17 +13,19 @@ def build_faiss_index(embeddings):
     return index
 
 
-def save_index(index):
-    INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
-    faiss.write_index(index, str(INDEX_PATH))
+def save_index(index, path=INDEX_PATH):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(path.name + ".tmp")
+    faiss.write_index(index, str(temp))
+    temp.replace(path)
 
 
-def load_index():
-    if not INDEX_PATH.exists():
+def load_index(path=INDEX_PATH):
+    if not path.exists():
         raise FileNotFoundError(
-            f"No FAISS index found at {INDEX_PATH}. Run scripts/build_index.py first."
+            f"No FAISS index found at {path}. Run scripts/build_index.py first."
         )
-    return faiss.read_index(str(INDEX_PATH))
+    return faiss.read_index(str(path))
 
 
 def search_index(index, query, k):

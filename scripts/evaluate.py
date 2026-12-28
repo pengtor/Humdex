@@ -5,21 +5,32 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from music_search_engine.clap import embed_text, load_clap
+from music_search_engine.clap import (
+    PROMPT_TEMPLATES,
+    PROMPT_MODES,
+    embed_query,
+    load_clap,
+)
 from music_search_engine.config import (
     EVAL_DIR,
     INDEX_PATH,
     MODEL_NAME,
     QUERIES_PATH,
     RESULTS_DIR,
+    TRACK_IDS_PATH,
 )
 from music_search_engine.data import load_small_tracks
-from music_search_engine.embeddings import load_track_ids
 from music_search_engine.index import load_index, search_index
+from music_search_engine.metrics import (
+    PRECISION_K,
+    QUERY_TYPES,
+    aggregate,
+    average_precision,
+    precision_at_k,
+    random_average_precision,
+)
 
-QUERY_TYPES = ["genre", "tag", "mood"]
 PHRASINGS = ["plain", "music", "song"]
-PRECISION_K = 10
 
 
 def parse_args():
@@ -29,59 +40,34 @@ def parse_args():
     )
     parser.add_argument("--run-name", default="baseline", help="Saved run name.")
     parser.add_argument("--queries", type=Path, default=None, help="Query JSON path.")
+    parser.add_argument(
+        "--model",
+        default=MODEL_NAME,
+        help="Hugging Face CLAP model id or local path used for query text.",
+    )
+    parser.add_argument(
+        "--index",
+        type=Path,
+        default=INDEX_PATH,
+        help="FAISS index to search.",
+    )
+    parser.add_argument(
+        "--track-ids",
+        type=Path,
+        default=TRACK_IDS_PATH,
+        help="Track id array matching the index rows.",
+    )
+    parser.add_argument(
+        "--prompt-mode",
+        choices=PROMPT_MODES,
+        default="raw",
+        help="Query prompt template, or 'ensemble' to average all templates.",
+    )
     return parser.parse_args()
 
 
 def default_queries(split):
     return QUERIES_PATH if split == "test" else EVAL_DIR / f"queries_{split}.json"
-
-
-def precision_at_k(hits, k):
-    return sum(hits[:k]) / min(k, len(hits))
-
-
-def average_precision(hits):
-    relevant = sum(hits)
-    if relevant == 0:
-        return 0.0
-    precision_sum = 0.0
-    found = 0
-    for rank, hit in enumerate(hits, start=1):
-        if hit:
-            found += 1
-            precision_sum += found / rank
-    return precision_sum / relevant
-
-
-def random_average_precision(n, r):
-    if r <= 0:
-        return 0.0
-    if n <= 1:
-        return 1.0
-    harmonic = sum(1.0 / k for k in range(1, n + 1))
-    return harmonic / n + ((r - 1) / (n * (n - 1))) * (n - harmonic)
-
-
-def aggregate(rows):
-    if not rows:
-        return {
-            "num_queries": 0,
-            "precision_at_10": 0.0,
-            "random_precision_at_10": 0.0,
-            "map": 0.0,
-            "random_map": 0.0,
-        }
-    return {
-        "num_queries": len(rows),
-        "precision_at_10": float(np.mean([row["precision_at_10"] for row in rows])),
-        "random_precision_at_10": float(
-            np.mean([row["random_precision_at_10"] for row in rows])
-        ),
-        "map": float(np.mean([row["average_precision"] for row in rows])),
-        "random_map": float(
-            np.mean([row["random_average_precision"] for row in rows])
-        ),
-    }
 
 
 def metrics_frame(rows):
@@ -107,8 +93,8 @@ def main():
 
     tracks = load_small_tracks()
     split_tracks = tracks[tracks[("set", "split")] == args.split]
-    track_ids = load_track_ids()
-    index = load_index()
+    track_ids = np.load(args.track_ids)
+    index = load_index(args.index)
     if index.ntotal != len(track_ids):
         raise SystemExit("Index size does not match track_ids.npy. Rebuild the index.")
 
@@ -120,7 +106,7 @@ def main():
         for track_id, genre in tracks[("track", "genre_top")].items()
     }
 
-    model, processor, device = load_clap()
+    model, processor, device = load_clap(args.model)
     query_embeddings = {}
     per_query = []
     genre_confusion = {target: {returned: 0 for returned in genres} for target in genres}
@@ -133,7 +119,9 @@ def main():
 
         text = query["query"]
         if text not in query_embeddings:
-            query_embeddings[text] = embed_text(model, processor, text, device)
+            query_embeddings[text] = embed_query(
+                model, processor, text, device, args.prompt_mode
+            )
 
         _, positions = search_index(index, query_embeddings[text], index.ntotal)
         ranked_ids = [
@@ -184,12 +172,15 @@ def main():
 
     result = {
         "run_name": args.run_name,
-        "model": MODEL_NAME,
+        "model": args.model,
         "settings": {
             "split": args.split,
             "queries_file": str(queries_path),
             "precision_k": PRECISION_K,
-            "index": str(INDEX_PATH),
+            "index": str(args.index),
+            "track_ids": str(args.track_ids),
+            "prompt_mode": args.prompt_mode,
+            "prompt_templates": PROMPT_TEMPLATES,
             "num_indexed_tracks": int(index.ntotal),
             "num_split_tracks": len(split_tracks),
             "num_searchable_split_tracks": len(universe),

@@ -1,10 +1,18 @@
+import ast
 from pathlib import Path
 
 import librosa
 import numpy as np
 import pandas as pd
 
-from .config import AUDIO_DIR, BROKEN_FILES, CLIP_SECONDS, SAMPLE_RATE, TRACKS_CSV
+from .config import (
+    AUDIO_DIR,
+    BROKEN_FILES,
+    CHUNK_SECONDS,
+    CLIP_SECONDS,
+    SAMPLE_RATE,
+    TRACKS_CSV,
+)
 
 
 def load_small_tracks():
@@ -15,6 +23,17 @@ def load_small_tracks():
 def audio_path(track_id):
     name = f"{int(track_id):06d}"
     return AUDIO_DIR / name[:3] / f"{name}.mp3"
+
+
+def parse_tags(value):
+    """Parse a pandas FMA tags cell (a Python list saved as text)."""
+    if pd.isna(value):
+        return []
+    try:
+        parsed = ast.literal_eval(value)
+    except (ValueError, SyntaxError):
+        return []
+    return parsed if isinstance(parsed, list) else []
 
 
 def load_broken_ids(path=BROKEN_FILES):
@@ -33,11 +52,37 @@ def load_broken_ids(path=BROKEN_FILES):
     return broken
 
 
+def _target_samples(seconds):
+    return int(seconds * SAMPLE_RATE)
+
+
 def load_middle_clip(track_id):
     y, _ = librosa.load(audio_path(track_id), sr=SAMPLE_RATE, mono=True)
-    target = int(CLIP_SECONDS * SAMPLE_RATE)
+    target = _target_samples(CLIP_SECONDS)
     if len(y) <= target:
         return y.astype(np.float32)
 
     start = (len(y) - target) // 2
     return y[start : start + target].astype(np.float32)
+
+
+def load_chunk_clips(track_id, seconds=CHUNK_SECONDS):
+    """Load one track once, then return its start, middle and end clips.
+
+    Short tracks reuse the available audio for all three chunks; this keeps
+    the array shape (3, samples) without padding artificial silence.
+    """
+    y, _ = librosa.load(audio_path(track_id), sr=SAMPLE_RATE, mono=True)
+    y = y.astype(np.float32)
+    target = _target_samples(seconds)
+    if len(y) <= target:
+        return [y, y, y]
+
+    start = 0
+    middle = (len(y) - target) // 2
+    end = len(y) - target
+    return [
+        y[start : start + target],
+        y[middle : middle + target],
+        y[end : end + target],
+    ]

@@ -1,14 +1,25 @@
+import numpy as np
 import torch
 import torch.nn.functional as F
 from transformers import ClapModel, ClapProcessor
 
 from .config import MODEL_NAME, SAMPLE_RATE
 
+# Prompt templates tried in experiment 1. The special "ensemble" mode averages
+# the normalized text embeddings of all of these templates and re-normalizes.
+PROMPT_TEMPLATES = {
+    "raw": "{q}",
+    "music": "{q} music",
+    "sounds": "a song that sounds {q}",
+    "this-track": "This is a {q} track.",
+}
+PROMPT_MODES = [*PROMPT_TEMPLATES, "ensemble"]
 
-def load_clap():
+
+def load_clap(model_name=MODEL_NAME):
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    processor = ClapProcessor.from_pretrained(MODEL_NAME)
-    model = ClapModel.from_pretrained(MODEL_NAME).to(device)
+    processor = ClapProcessor.from_pretrained(model_name)
+    model = ClapModel.from_pretrained(model_name).to(device)
     model.eval()
     return model, processor, device
 
@@ -28,12 +39,71 @@ def embed_audio_batch(model, processor, clips, device):
     return features.cpu().numpy().astype("float32")
 
 
-def embed_text(model, processor, text, device):
-    inputs = processor(text=text, return_tensors="pt", padding=True)
+def embed_texts(model, processor, texts, device):
+    """Embed a list of strings in one batch and L2-normalize each row."""
+    inputs = processor(text=texts, return_tensors="pt", padding=True)
     inputs = {key: value.to(device) for key, value in inputs.items()}
 
     with torch.no_grad():
         output = model.get_text_features(**inputs)
 
     features = F.normalize(_pooler(output), dim=-1)
-    return features.cpu().numpy().astype("float32")[0]
+    return features.cpu().numpy().astype("float32")
+
+
+def embed_text(model, processor, text, device):
+    return embed_texts(model, processor, [text], device)[0]
+
+
+def prompt_text(query, prompt_mode):
+    if prompt_mode == "ensemble":
+        raise ValueError("Use prompt_texts() for the ensemble prompt mode.")
+    return PROMPT_TEMPLATES[prompt_mode].format(q=query)
+
+
+def prompt_texts(query, prompt_mode):
+    """Return the prompt strings for a query under the requested mode."""
+    if prompt_mode == "ensemble":
+        return [template.format(q=query) for template in PROMPT_TEMPLATES.values()]
+    return [PROMPT_TEMPLATES[prompt_mode].format(q=query)]
+
+
+def embed_queries(
+    model,
+    processor,
+    queries,
+    device,
+    prompt_mode="raw",
+    batch_size=64,
+):
+    """Embed many queries under one prompt mode, in batches.
+
+    Ensemble mode embeds every template for every query, averages the
+    normalized template embeddings and re-normalizes the average.
+    """
+    all_embeddings = []
+    for offset in range(0, len(queries), batch_size):
+        batch = queries[offset : offset + batch_size]
+        if prompt_mode == "ensemble":
+            prompts = [
+                template.format(q=query)
+                for query in batch
+                for template in PROMPT_TEMPLATES.values()
+            ]
+            embeddings = embed_texts(model, processor, prompts, device)
+            embeddings = embeddings.reshape(
+                len(batch), len(PROMPT_TEMPLATES), embeddings.shape[-1]
+            )
+            embeddings = embeddings.mean(axis=1)
+            norm = np.linalg.norm(embeddings, axis=1, keepdims=True)
+            embeddings = embeddings / np.maximum(norm, 1e-12)
+        else:
+            prompts = [prompt_text(batch_query, prompt_mode) for batch_query in batch]
+            embeddings = embed_texts(model, processor, prompts, device)
+        all_embeddings.append(embeddings.astype("float32"))
+    return np.concatenate(all_embeddings, axis=0)
+
+
+def embed_query(model, processor, query, device, prompt_mode="raw"):
+    """Embed one query, optionally averaging over all prompt templates."""
+    return embed_queries(model, processor, [query], device, prompt_mode)[0]

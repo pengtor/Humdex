@@ -1,0 +1,371 @@
+{
+  "embeddings": "data/processed/chunks_larger_fixed/embeddings_max.npy",
+  "model": "openmirlab/larger_clap_music",
+  "prompt_mode": "ensemble",
+  "output_dir": "data/processed/adapter",
+  "hyperparameters": {
+    "epochs": 30,
+    "batch_size": 256,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "temperature": 0.07,
+    "seed": 42,
+    "tag_holdout": 0.3,
+    "tag_min_tracks": 5,
+    "patience": 7
+  },
+  "train_tracks": 6394,
+  "tagged_train_tracks": 1055,
+  "label_bank_size": 360,
+  "eligible_tags": 511,
+  "seen_tags": 358,
+  "heldout_tags": [
+    "8bit",
+    "adventure",
+    "ag davis",
+    "alash ensemble",
+    "alen iliji",
+    "ambient electronic",
+    "amil byleckie",
+    "amsterdam",
+    "andre owen",
+    "arco enarmonico",
+    "arsenic strychnine",
+    "art rock",
+    "auckland",
+    "awott",
+    "background music",
+    "balkan",
+    "bankers",
+    "bed music",
+    "bedstuy",
+    "big surf",
+    "black metal",
+    "brian and harlan",
+    "bureaucratica",
+    "campfire",
+    "catfish",
+    "children",
+    "chill",
+    "chillwave",
+    "christmas",
+    "concert",
+    "cool",
+    "crowds",
+    "daitse",
+    "dance music",
+    "dark ambient",
+    "dark wave",
+    "dave fuglewicz",
+    "decay",
+    "decibully",
+    "der domestizierte mensch",
+    "downbeat",
+    "downtemp",
+    "dub reggae",
+    "dubstep",
+    "eastern european",
+    "eclectic",
+    "electonic",
+    "electro",
+    "electro-dub",
+    "electronic experimental",
+    "electronica",
+    "fake cats project",
+    "film",
+    "flamenco",
+    "folk",
+    "for kids",
+    "fresh",
+    "gangsta rap",
+    "gayngsta rap",
+    "gloria record",
+    "grant",
+    "greek",
+    "grind",
+    "hardcore",
+    "harmonica",
+    "hectic head",
+    "hopek quirin",
+    "horror",
+    "house",
+    "indie pop",
+    "indie-electro",
+    "indietronica",
+    "indonesia",
+    "industrial",
+    "japan",
+    "jazz fusion",
+    "jewish",
+    "jochen arbeit",
+    "kontroljet",
+    "korea",
+    "krackatoa",
+    "lee kwo",
+    "lenkei",
+    "lina palera lyre 20 project player",
+    "lomz",
+    "ludo mich koen boyden",
+    "mark harvey",
+    "mates",
+    "mauro sambo",
+    "melancholic",
+    "melancholy",
+    "milwaukee",
+    "minimalism",
+    "miquel parera",
+    "mr e",
+    "music for film",
+    "new wave",
+    "new york city",
+    "nigel simmons",
+    "noise",
+    "noise-rock",
+    "not daniel johnston with daniel johnston",
+    "nsfw",
+    "ophed",
+    "orchestra",
+    "other",
+    "outer space",
+    "owen",
+    "phonography",
+    "piano",
+    "pilesar",
+    "postrock",
+    "production music",
+    "psychedelic",
+    "radon",
+    "reggae",
+    "roadtrip",
+    "rockroll",
+    "ronny wrnes",
+    "roymond",
+    "russian",
+    "sardinia",
+    "soisloscerdos",
+    "soul",
+    "soul mates",
+    "soundtrack",
+    "south american music",
+    "spain",
+    "spanish",
+    "subversive intentions",
+    "synth",
+    "tarantino",
+    "tears",
+    "terror",
+    "the dirty projectors",
+    "the promise ring",
+    "the waiters",
+    "throat-singing",
+    "ton haring",
+    "turkey",
+    "ukraine",
+    "union furnace",
+    "uwe moellhusen",
+    "viirgiile",
+    "vladimir hirsch",
+    "wallenberg",
+    "wasteland",
+    "wfmu",
+    "wrong or right",
+    "x-tokyo-river-god",
+    "you are not stealing records",
+    "youth performance",
+    "zoran borut"
+  ],
+  "best_epoch": 11,
+  "epochs_run": 18,
+  "training_seconds": 22.01633928299998,
+  "base_validation": {
+    "num_queries": 30,
+    "precision_at_10": 0.47,
+    "random_precision_at_10": 0.10549999999999997,
+    "map": 0.35814035896781227,
+    "random_map": 0.11251096814603506
+  },
+  "adapted_validation": {
+    "num_queries": 30,
+    "precision_at_10": 0.6699999999999999,
+    "random_precision_at_10": 0.10549999999999997,
+    "map": 0.5357177232475732,
+    "random_map": 0.11251096814603506
+  },
+  "tag_generalization": {
+    "probe_min_tracks": 5,
+    "probe_base": {
+      "heldout": {
+        "num_queries": 8,
+        "precision_at_10": 0.05,
+        "random_precision_at_10": 0.009218750000000001,
+        "map": 0.079666593778508,
+        "random_map": 0.016984357359909264
+      },
+      "seen": {
+        "num_queries": 17,
+        "precision_at_10": 0.12352941176470589,
+        "random_precision_at_10": 0.010220588235294118,
+        "map": 0.141875643141218,
+        "random_map": 0.01797834332471135
+      }
+    },
+    "probe_adapted": {
+      "heldout": {
+        "num_queries": 8,
+        "precision_at_10": 0.05,
+        "random_precision_at_10": 0.009218750000000001,
+        "map": 0.05919570855544628,
+        "random_map": 0.016984357359909264
+      },
+      "seen": {
+        "num_queries": 17,
+        "precision_at_10": 0.07058823529411766,
+        "random_precision_at_10": 0.010220588235294118,
+        "map": 0.10809185309277491,
+        "random_map": 0.01797834332471135
+      }
+    },
+    "fixed_query_base": {
+      "heldout": {
+        "num_queries": 1,
+        "precision_at_10": 0.3,
+        "random_precision_at_10": 0.02,
+        "map": 0.4729325548684734,
+        "random_map": 0.027681105403146337
+      },
+      "seen": {
+        "num_queries": 1,
+        "precision_at_10": 0.1,
+        "random_precision_at_10": 0.025,
+        "map": 0.0686110496883103,
+        "random_map": 0.03264191608986498
+      }
+    },
+    "fixed_query_adapted": {
+      "heldout": {
+        "num_queries": 1,
+        "precision_at_10": 0.2,
+        "random_precision_at_10": 0.02,
+        "map": 0.1958459085113201,
+        "random_map": 0.027681105403146337
+      },
+      "seen": {
+        "num_queries": 1,
+        "precision_at_10": 0.0,
+        "random_precision_at_10": 0.025,
+        "map": 0.08426080027084297,
+        "random_map": 0.03264191608986498
+      }
+    }
+  },
+  "log": [
+    {
+      "epoch": 1,
+      "train_loss": 2.8744675445556642,
+      "val_map": 0.5060460169407686,
+      "val_precision_at_10": 0.5933333333333334
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.150262641906738,
+      "val_map": 0.5224738612381707,
+      "val_precision_at_10": 0.6333333333333333
+    },
+    {
+      "epoch": 3,
+      "train_loss": 2.0216813230514528,
+      "val_map": 0.5286466183750288,
+      "val_precision_at_10": 0.64
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.963347601890564,
+      "val_map": 0.5289910135657107,
+      "val_precision_at_10": 0.6533333333333332
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.92905348777771,
+      "val_map": 0.5335910779847909,
+      "val_precision_at_10": 0.6566666666666666
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.9020363807678222,
+      "val_map": 0.5314665264525847,
+      "val_precision_at_10": 0.6433333333333333
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.883955159187317,
+      "val_map": 0.5284743133574782,
+      "val_precision_at_10": 0.64
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.867208948135376,
+      "val_map": 0.5283488642694695,
+      "val_precision_at_10": 0.6366666666666667
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.8564379596710205,
+      "val_map": 0.5298659573008085,
+      "val_precision_at_10": 0.6433333333333333
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.8457005357742309,
+      "val_map": 0.5327251517834338,
+      "val_precision_at_10": 0.6466666666666667
+    },
+    {
+      "epoch": 11,
+      "train_loss": 1.836851830482483,
+      "val_map": 0.5357177232475732,
+      "val_precision_at_10": 0.6699999999999999
+    },
+    {
+      "epoch": 12,
+      "train_loss": 1.8270856761932373,
+      "val_map": 0.5288243046852786,
+      "val_precision_at_10": 0.6433333333333332
+    },
+    {
+      "epoch": 13,
+      "train_loss": 1.8183779621124267,
+      "val_map": 0.5328504160854591,
+      "val_precision_at_10": 0.6499999999999999
+    },
+    {
+      "epoch": 14,
+      "train_loss": 1.8136033248901366,
+      "val_map": 0.5304409486735678,
+      "val_precision_at_10": 0.6433333333333332
+    },
+    {
+      "epoch": 15,
+      "train_loss": 1.8020541858673096,
+      "val_map": 0.5306156946760593,
+      "val_precision_at_10": 0.6499999999999999
+    },
+    {
+      "epoch": 16,
+      "train_loss": 1.7925733518600464,
+      "val_map": 0.5323664164751526,
+      "val_precision_at_10": 0.65
+    },
+    {
+      "epoch": 17,
+      "train_loss": 1.7867497396469116,
+      "val_map": 0.5290953646131534,
+      "val_precision_at_10": 0.64
+    },
+    {
+      "epoch": 18,
+      "train_loss": 1.7819453239440919,
+      "val_map": 0.5300424106805826,
+      "val_precision_at_10": 0.6466666666666666
+    }
+  ]
+}
