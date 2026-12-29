@@ -1,154 +1,139 @@
+<div align="center">
+
 # Humdex
 
-Text-to-music search: describe a sound and get playable matching tracks from FMA small.
+**Describe a sound. Dig up the closest tracks.**
 
-![Humdex demo placeholder](docs/demo.gif)
+Text-to-music search with CLAP embeddings, built and evaluated on the Free Music Archive.
 
-*Demo GIF placeholder — record `just app` and save it as `docs/demo.gif`.*
+[**Live demo**](https://huggingface.co/spaces/<hf-username>/humdex) · [How it works](#how-it-works) · [Results](#results) · [Performance](#performance) · [Run it](#run-it-yourself)
+
+<img src="docs/images/hero.png" alt="Humdex search page with example queries" width="820">
+
+</div>
+
+---
+
+## What it does
+
+Type something like *"dreamy synths"* or *"slow blues guitar"* and Humdex returns the songs that sound closest, with playable previews.
+
+- **Live demo runs entirely in your browser.** A quantized CLAP text encoder (ONNX, 212 MB) runs on WebAssembly via transformers.js. There is no server, so it's hosted free as a static page.
+- **Measured, not just demoed.** A fixed set of 33 test queries scores every change, so each improvement shows up as a number.
+- **Optimized on GPU.** Embedding throughput went from 15 to 848 tracks/s on an AMD Radeon RX 7900 XTX with ROCm fp16.
+
+<div align="center">
+<img src="docs/images/results.png" alt="Search results with genre tags, score bars and audio players" width="760">
+</div>
+
+---
 
 ## How it works
 
-```text
-text query
-    │
-    ▼
-CLAP text encoder ──► 512-d query vector
-                           │
-                           ▼
-                 FAISS cosine similarity
-                           │
-                           ▼
-              nearest FMA track vectors
-                           │
-                           ▼
-                  ranked, playable songs
-```
+<div align="center">
+<img src="docs/images/how-it-works.png" alt="Text to CLAP to vector to nearest songs" width="760">
+</div>
 
-CLAP maps text and audio into the same vector space. Audio embeddings for the
-FMA small tracks are computed once and stored in a FAISS inner-product index.
-A query is encoded by the same CLAP text tower, normalized, and compared
-against the index; the closest tracks are shown with audio players, artist
-credit and license.
+1. **Embed every song.** CLAP turns each track into a 512-number vector describing how it sounds. Each 30 s clip is split into 10 s chunks, and the chunk vectors are max-pooled.
+2. **Embed the query.** CLAP was trained so text and audio share the same vector space. A query is embedded with four prompt templates (`{q}`, `{q} music`, `a song that sounds {q}`, `This is a {q} track.`), and the four vectors are averaged.
+3. **Adapter.** A small linear layer, trained on the training split only, nudges audio vectors toward their genre and tag descriptions. CLAP itself stays frozen.
+4. **Search.** Cosine similarity (a dot product on normalized vectors) finds the nearest songs. FAISS does this in Python, and plain JavaScript does it in the browser.
+
+---
 
 ## Results
 
-### Validation: checkpoint fix vs experiments
+Scored on the **held-out test split** (33 queries: genres, user tags and moods). All tuning happened on the validation split, and the test split was run once at the end.
 
-Validation split, 30 queries. Random baseline is P@10 0.1055 / mAP 0.1125.
+| Setup | P@10 | mAP |
+|---|---:|---:|
+| Random baseline | 0.101 | 0.108 |
+| Original checkpoint (`laion/larger_clap_music`), raw prompt | 0.094 | 0.112 |
+| Corrected checkpoint (`openmirlab/larger_clap_music`), raw prompt | x.xxx | x.xxx |
+| **Best:** corrected checkpoint + prompt ensemble + max-pooling + adapter | **0.527** | **0.421** |
 
-| Stage | Val P@10 | Val mAP | Delta |
-|---|---:|---:|---|
-| Original baseline (`laion/larger_clap_music`, raw prompt, middle clip) | 0.1067 | 0.1171 | — |
-| **Checkpoint fix**: `openmirlab/larger_clap_music` text tower | **0.3767** | **0.3079** | **+0.2700 / +0.1908** |
-| Ensemble prompt averaging 4 templates | 0.4600 | 0.3475 | +0.0833 / +0.0396 |
-| Max-pooled 10s chunks | 0.4700 | 0.3581 | +0.0100 / +0.0106 |
-| Linear adapter on corrected + max + ensemble | **0.6700** | **0.5357** | +0.2000 / +0.1776 |
+<!-- Fill the "Corrected checkpoint" row from eval/results before publishing. -->
 
-The checkpoint fix is the big win: the published `laion/larger_clap_music` text
-tower is collapsed, so every query returned almost the same ranking. The
-Phase 4 experiments add a further gain on top of the working checkpoint.
+**What we learned**
+- **The biggest jump was a bug fix.** The original Hugging Face checkpoint's text tower is broken, and it scores at random level. Switching to a corrected copy of the same model accounts for much of the gain. The experiments (prompt ensemble, max-pooling, adapter) add the rest, as shown in the table.
+- **Prompt ensembling helps cheaply.** Averaging several phrasings of the query beats any single phrasing.
+- **The music-trained model wins.** `laion/clap-htsat-unfused` scored 0.242 validation mAP, against 0.358 for the music-trained model.
+- **The adapter partly memorizes labels.** Folk scores 0.80 P@10 on validation but 0.10 on test. Held-out tags were tracked separately to measure this.
 
-### Test split: before / after
+Full per-experiment numbers: [`eval/results/`](eval/results) · Dataset notes: [`DATA.md`](DATA.md)
 
-Test split, 33 queries, run once with the original baseline and the best
-validation setup.
-
-| Query type | Queries | Before P@10 | After P@10 | Before mAP | After mAP |
-|---|---:|---:|---:|---:|---:|
-| Genre | 24 | 0.1250 | 0.7000 | 0.1367 | 0.5461 |
-| Tag | 5 | 0.0000 | 0.0400 | 0.0413 | 0.1029 |
-| Mood | 4 | 0.0250 | 0.1000 | 0.0488 | 0.0689 |
-| **All** | **33** | **0.0939** | **0.5273** | **0.1116** | **0.4211** |
-
-Random test values are P@10 0.1012 / mAP 0.1083. Raw results are in
-[`eval/results/final_baseline.json`](eval/results/final_baseline.json) and
-[`eval/results/final_best.json`](eval/results/final_best.json).
-
-### Honest limits
-
-- **The adapter mostly memorizes genre labels.** Validation P@10 is 0.67, but
-  the honest test score is 0.53. Folk drops from **0.80 validation to 0.10
-  test**; held-out tags and moods get worse.
-- Validation is optimistic: it was used for early stopping and setup selection.
-- The adapter hurts tag mAP (0.27 → 0.14) and does not generalize to held-out
-  tags. It wins on the aggregate score, not on general unseen-query relevance.
-- Relevance is approximated by genre/tag/mood labels, not human judgments.
-- Tags are sparse (~17% of tracks) and Echonest moods cover ~16%.
-- Query sets are small (30 validation / 33 test), so differences are noisy.
+---
 
 ## Performance
 
-Measured on a Ryzen 9 9950X + Radeon RX 7900 XTX (gfx1100, ROCm 6.4, PyTorch
-2.9.1), validation split, ensemble prompt. Full benchmark JSON files are in
-[`eval/benchmarks/`](eval/benchmarks/).
+<div align="center">
+<img src="docs/images/benchmarks.png" alt="Benchmark tables for Phase 4 and Phase 5" width="760">
+</div>
 
-| Config | Model-only tracks/s | End-to-end pipeline tracks/s | Query latency p50 | mAP change | Mean cosine vs fp32 |
-|---|---:|---:|---:|---:|---:|
-| CPU fp32 | 15.31 | 9.23 | 19.6 ms | reference | 1.0000 |
-| GPU fp32 | 113.46 | 33.17 | 5.0 ms | 0.0000 | 1.0000 |
-| GPU fp16 | **847.95** | **40.46** | **3.4 ms** | ≈0.0000 | 0.999998 |
-| ONNX Runtime | unavailable | — | — | — | no ROCm/MIGraphX EP |
+Ryzen 9 9950X vs Radeon RX 7900 XTX (ROCm), validation split.
 
-**Headline:** ROCm fp16 is about **55× faster** than CPU for model inference
-(848 vs 15 tracks/s), and GPU fp32 is about **7×** faster. End-to-end speedup
-is about **4×** because MP3 decoding and CPU mel preprocessing become the
-bottleneck. FAISS search itself is sub-millisecond.
+| Config | Model tracks/s | Query p50 | End-to-end tracks/s |
+|---|---:|---:|---:|
+| CPU fp32 | 15.3 | 19.6 ms | 9.2 |
+| **ROCm GPU fp16** | **848.0 (≈55×)** | **3.4 ms** | **40.5 (≈4.4×)** |
+
+- **The GPU makes the model about 55× faster**, with no measurable loss in search quality from fp16.
+- **End-to-end speed-up is only about 4.4×, because MP3 decoding becomes the bottleneck.** Once the GPU is fast, most of the time goes into reading audio on the CPU.
+- **Browser model:** pure int8 quantization dropped query-embedding similarity to about 0.95, so it was rejected. A hybrid fp16 model with an int8 embedding table matches Python at **0.99996 cosine**, with **9.96/10** top-10 overlap across 25 queries.
+
+---
 
 ## Tech stack
 
-- **Python 3.12 + uv** — reproducible environment and a locked CPU-only
-  PyTorch build; ROCm uses its own Nix/Docker environments.
-- **CLAP (`openmirlab/larger_clap_music`) via Transformers** — one model maps
-  text and music into a shared embedding space without training from scratch.
-- **FAISS (`IndexFlatIP`)** — exact inner-product search over 8k 512-d vectors
-  is fast enough and simple; no approximate index needed at this scale.
-- **PyTorch** — runs the model on CPU or AMD ROCm (`fp32`/`fp16`).
-- **NumPy / pandas / librosa** — audio chunking, embedding arrays and FMA
-  metadata/license handling.
-- **Gradio** — interactive web demo with audio players and example queries.
-- **Nix flake** — reproducible CPU dev shell and ROCm GPU shell.
-- **Docker + just** — CPU/ROCm images, benchmarks and demo deployment tasks.
+| Piece | Why |
+|---|---|
+| **CLAP** (Hugging Face `transformers`) | Text and audio share one embedding space, so no training from scratch |
+| **FAISS** | Exact nearest-neighbour search. 8k vectors don't need approximate indexing |
+| **PyTorch + ROCm** | GPU inference on AMD hardware |
+| **ONNX + transformers.js** | Runs the text encoder in the browser, so hosting is free |
+| **Docker** | CPU and ROCm images for reproducible evaluation and benchmarks |
+| **Nix flake + uv** | Pinned system tools and pinned Python packages |
+| **Gradio** | Local full-corpus app (all 8,000 tracks, best vs baseline toggle) |
 
-## Reproduce it
+---
 
-Requires the FMA small dataset under `data/raw` (see [DATA.md](DATA.md)).
+## Run it yourself
 
+**Nix + uv**
 ```bash
-nix develop
-uv sync --extra app
-just app
+git clone https://github.com/pengtor/Humdex.git && cd Humdex
+nix develop              # CPU shell (use .#gpu for ROCm)
+uv sync
 just search "dreamy synths"
-just eval --split validation \
-  --model openmirlab/larger_clap_music \
-  --index data/processed/adapter/faiss.index \
-  --prompt-mode ensemble --run-name adapter_linear
-just docker-build
-just docker-search "dreamy synths"
-just docker-bench --limit 64 --timing-limit 64
+just app                 # Gradio app on http://localhost:7860
 ```
 
-Without Nix, install Python 3.12 and `uv`, then run `uv sync --extra app` and
-`uv run python app/app.py`.
+**Docker**
+```bash
+just docker-build
+just docker-search "dreamy synths"
+just docker-eval --split validation
+```
 
-The hosted demo uses test-split-only assets; see
-[docs/deploy.md](docs/deploy.md) for building `scripts/build_demo_assets.py`
-assets and pushing a Docker Space to Hugging Face.
+You need FMA small and its metadata in `data/raw/` (see [`DATA.md`](DATA.md)). Then rebuild the index with `just embed && just index`.
 
-## Limitations and future work
+**Static demo**
+```bash
+just static-demo && just static-serve   # http://localhost:8000
+```
 
-- **Text only today.** Next steps are voice search (spoken descriptions) and
-  hum-to-search (query by humming or a short clip).
-- The adapter overfits the eight genre labels; replace it with a better
-  generalizing projection or a stronger music-text model.
-- Scale beyond FMA small and evaluate on a larger, human-labeled query set.
-- Improve coverage for tags and moods with better labels or audio tagging.
-- Add fuzzy metadata filters, duration controls and playlists.
+---
 
-## Dataset credit and licensing
+## Limitations and next steps
 
-Uses the [Free Music Archive (FMA) small dataset](https://github.com/mdeff/fma)
-by Michaël Defferrard et al. FMA tracks are distributed under Creative Commons
-licenses; each result in the demo shows the track's license and artist credit
-from `tracks.csv`. Follow each track's license when reusing audio. Data
-exploration notes are in [DATA.md](DATA.md); the dataset itself is not
-committed to this repository.
+- Relevance is measured with genre, tag and mood labels, which are only a proxy for what a listener would call a good match.
+- The browser demo searches the 800 test-split tracks. The local app searches all 8,000.
+- **Next:** voice search (speech to text to query), and **hum-to-search** (query by humming), which needs melody matching rather than CLAP's sound-and-vibe matching.
+
+---
+
+## Credits
+
+Audio and metadata from the [Free Music Archive (FMA) dataset](https://github.com/mdeff/fma) by Defferrard et al. Tracks are under Creative Commons licenses, and each result shows its artist and license. Follow each track's license when reusing audio. CLAP by LAION. Font: Manrope (OFL).
+
+Code: MIT, see [`LICENSE`](LICENSE).
