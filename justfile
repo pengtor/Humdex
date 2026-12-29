@@ -215,3 +215,15 @@ docker-bench *args:
         -v "{{justfile_directory()}}/eval:/app/eval" \
         humdex:rocm \
         python scripts/benchmark.py {{args}}
+
+static-model:
+    uv run --extra export python scripts/export_text_encoder.py
+
+static-demo: static-model
+    uv run python scripts/build_static_demo.py
+
+static-serve:
+    cd space_static && python -m http.server 8000
+
+static-parity:
+    cd scripts && npm install --no-audit --no-fund --silent && node check_browser_parity.mjs
