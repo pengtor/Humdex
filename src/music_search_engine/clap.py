@@ -5,8 +5,6 @@ from transformers import ClapModel, ClapProcessor
 
 from .config import MODEL_NAME, SAMPLE_RATE
 
-# Prompt templates tried in experiment 1. The special "ensemble" mode averages
-# the normalized text embeddings of all of these templates and re-normalizes.
 PROMPT_TEMPLATES = {
     "raw": "{q}",
     "music": "{q} music",
@@ -20,8 +18,6 @@ def load_clap(model_name=MODEL_NAME, device=None):
     if device is None:
         device = "cuda" if torch.cuda.is_available() else "cpu"
     processor = ClapProcessor.from_pretrained(model_name)
-    # Eager attention avoids PyTorch SDPA segfaults on ROCm/RDNA3. It gives
-    # the same embeddings as SDPA within floating point noise.
     model = ClapModel.from_pretrained(
         model_name, attn_implementation="eager"
     ).to(device)

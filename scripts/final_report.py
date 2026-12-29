@@ -13,9 +13,6 @@ from music_search_engine.config import (
     RESULTS_DIR,
 )
 
-# These defaults are filled in from the validation ablation: the honest
-# "before" is the original Phase 2 checkpoint, the "after" is the best
-# validation setup. Both are run on the test split only here.
 BEST = {
     "model": CORRECTED_MODEL_NAME,
     "index": "data/processed/adapter/faiss.index",

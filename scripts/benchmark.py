@@ -33,9 +33,6 @@ from music_search_engine.config import (
     TRACKS_CSV,
 )
 
-# Set ROCm/RDNA3 workarounds before torch initializes HIP. config.py already
-# sets TORCH_BLAS_PREFER_HIPBLASLT=0 when imported; making it explicit here
-# keeps the script safe if import order changes.
 os.environ.setdefault("TORCH_BLAS_PREFER_HIPBLASLT", "0")
 
 import torch
@@ -159,11 +156,6 @@ def parse_args():
     return parser.parse_args()
 
 
-# ---------------------------------------------------------------------------
-# DataLoader: MP3 decode + resample (48000 Hz mono, middle 10 s)
-# ---------------------------------------------------------------------------
-
-
 class ClipDataset(Dataset):
     """Decode one middle 10 s clip per track, padded/truncated to exactly 10 s."""
 
@@ -179,7 +171,7 @@ class ClipDataset(Dataset):
         track_id = self.track_ids[index]
         try:
             clip = load_middle_clip(track_id, self.subset)
-        except Exception as exc:  # broken files should not crash workers
+        except Exception as exc:
             return {
                 "track_id": track_id,
                 "audio": np.zeros(1, dtype=np.float32),
@@ -212,7 +204,6 @@ def collate_clips(batch):
 
 def make_loader(track_ids, subset, batch_size, workers):
     dataset = ClipDataset(track_ids, subset)
-    # spawn is safe after the GPU/HIP context exists in the parent process.
     return DataLoader(
         dataset,
         batch_size=batch_size,
@@ -229,7 +220,6 @@ def decode_tracks(track_ids, subset, workers):
     """Time MP3 decoding + resampling over all tracks and keep decoded clips."""
     loader = make_loader(track_ids, subset, batch_size=32, workers=workers)
 
-    # Warm-up: start worker processes (spawn) and warm the page cache.
     warmup_iterator = iter(loader)
     next(warmup_iterator)
     del warmup_iterator
@@ -255,7 +245,6 @@ def time_pipeline(
     """End-to-end DataLoader -> processor -> model throughput."""
     loader = make_loader(track_ids, subset, batch_size, workers)
 
-    # Start persistent workers before the timer so spawn overhead is excluded.
     warmup_iterator = iter(loader)
     next(warmup_iterator)
     del warmup_iterator
@@ -278,11 +267,6 @@ def time_pipeline(
         "seconds": round(elapsed, 3),
         "tracks_per_sec": round(count / elapsed, 2) if elapsed > 0 else 0.0,
     }
-
-
-# ---------------------------------------------------------------------------
-# Shared helpers
-# ---------------------------------------------------------------------------
 
 
 def sync_device(device):
@@ -496,11 +480,6 @@ def base_payload(args, machine, config_name, decode_info, faiss_info, extra=None
     return payload
 
 
-# ---------------------------------------------------------------------------
-# PyTorch config (CPU fp32, GPU fp32, GPU fp16)
-# ---------------------------------------------------------------------------
-
-
 def embed_features_torch(model, features, batch_size, device, dtype):
     outputs = []
     for offset in range(0, len(features), batch_size):
@@ -563,7 +542,6 @@ def run_torch_config(name, args, data, processor, queries, common, state):
     features = data["features"]
     timing_features = features[: data["timing_n"]]
 
-    # (b) Model-only audio embedding throughput, with warm-up before timing.
     for batch_size in args.batch_sizes:
         warm = timing_features[: min(batch_size, len(timing_features))]
         for _ in range(max(1, args.warmup)):
@@ -587,7 +565,6 @@ def run_torch_config(name, args, data, processor, queries, common, state):
             f"{result['tracks_per_sec']:.2f} tracks/s"
         )
 
-    # End-to-end pipeline with DataLoader workers decoding MP3s.
     def process_batch(clips):
         inputs = processor(
             audio=clips, sampling_rate=SAMPLE_RATE, return_tensors="pt"
@@ -611,7 +588,6 @@ def run_torch_config(name, args, data, processor, queries, common, state):
         f"{payload['pipeline']['tracks_per_sec']:.2f} tracks/s"
     )
 
-    # (c) Single text query latency.
     query_text = queries[0]["query"]
     for _ in range(max(1, args.warmup)):
         embed_queries(model, processor, [query_text], device, args.prompt_mode)
@@ -630,7 +606,6 @@ def run_torch_config(name, args, data, processor, queries, common, state):
         f"p95={payload['query_latency_ms']['p95_ms']:.2f} ms"
     )
 
-    # Accuracy: full embedding pass over decoded validation tracks + mAP.
     audio_embeddings = embed_features_torch(
         model, features, args.accuracy_batch_size, device, dtype
     )
@@ -651,7 +626,6 @@ def run_torch_config(name, args, data, processor, queries, common, state):
         allocated_gib = torch.cuda.memory_allocated() / 1024**3
     payload["device"] = device_info(device, dtype, peak_gib, allocated_gib)
 
-    # Bottleneck: compare decoding (a) with the best model-only rate (b).
     best_model_tps = max(
         (item["tracks_per_sec"] for item in payload["model_only"]), default=0.0
     )
@@ -666,9 +640,6 @@ def run_torch_config(name, args, data, processor, queries, common, state):
     payload["accuracy"]["embeddings"] = audio_embeddings
     payload["accuracy"]["embedding_track_ids"] = data["track_ids"]
 
-    # Compare to the fp32 reference while model is still alive. Main fills in
-    # the delta once all configs are done; store raw arrays in state instead of
-    # JSON.
     state["results"][name] = payload
     state["embeddings"][name] = (data["track_ids"], audio_embeddings)
     state["maps"][name] = score["validation_map"]
@@ -678,11 +649,6 @@ def run_torch_config(name, args, data, processor, queries, common, state):
     if device == "cuda":
         torch.cuda.empty_cache()
     return payload
-
-
-# ---------------------------------------------------------------------------
-# ONNX Runtime config (MIGraphX / ROCm execution provider, or unavailable)
-# ---------------------------------------------------------------------------
 
 
 class ClapAudioEncoder(nn.Module):
@@ -764,7 +730,6 @@ def export_onnx_models(model, processor, features, tmp_dir):
             audio_wrapper, (dummy_audio,), str(audio_path), dynamo=False, **export_kwargs
         )
     except TypeError:
-        # Older torch versions do not accept dynamo=.
         torch.onnx.export(
             audio_wrapper, (dummy_audio,), str(audio_path), **export_kwargs
         )
@@ -835,7 +800,6 @@ def run_onnx_config(name, args, data, processor, queries, common, state):
     }[name]
     usable = [ep for ep in desired if ep in available]
     if not usable:
-        # Record the limitation instead of silently falling back to CPU.
         payload["status"] = "unavailable"
         payload["reason"] = (
             f"onnxruntime {ort.__version__} has providers {available}; "
@@ -849,7 +813,6 @@ def run_onnx_config(name, args, data, processor, queries, common, state):
     execution_provider = usable[0]
     print(f"\n=== {name}: onnxruntime {ort.__version__} EP={execution_provider} ===")
 
-    # Export with PyTorch on CPU fp32, then release that model before timing.
     print("  exporting audio and text encoders to ONNX ...")
     try:
         torch_model, _, _ = load_clap(args.model, device="cpu")
@@ -888,7 +851,6 @@ def run_onnx_config(name, args, data, processor, queries, common, state):
     timing_features = features[: data["timing_n"]]
     text_fn = make_onnx_text_fn(text_session)
 
-    # (b) Model-only throughput.
     for batch_size in args.batch_sizes:
         warm = timing_features[: min(batch_size, len(timing_features))]
         for _ in range(max(1, args.warmup)):
@@ -926,7 +888,6 @@ def run_onnx_config(name, args, data, processor, queries, common, state):
         f"{payload['pipeline']['tracks_per_sec']:.2f} tracks/s"
     )
 
-    # (c) Single text query latency.
     query_text = queries[0]["query"]
 
     def query_embedding(text):
@@ -987,11 +948,6 @@ def run_onnx_config(name, args, data, processor, queries, common, state):
     return payload
 
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
-
-
 def main():
     args = parse_args()
     if args.machine is None:
@@ -1014,8 +970,6 @@ def main():
     print(f"Machine: {args.machine}")
     print(f"Tracks: {len(track_ids)} ({args.split} split), model: {args.model}")
 
-    # (a) Decode all MP3s once with multi-worker DataLoader; keep clips for
-    # feature precomputation and accuracy.
     print("Decoding MP3s with DataLoader ...")
     decoded_ids, clips, decode_errors, decode_seconds = decode_tracks(
         track_ids, "small", args.workers
@@ -1041,8 +995,6 @@ def main():
         f"({decode_info['tracks_per_sec']:.2f} tracks/s)"
     )
 
-    # Load the processor once and compute log-mel features once. This makes
-    # model-only timing purely the forward pass (no decode, no preprocess).
     processor = ClapProcessor.from_pretrained(args.model)
     print("Precomputing log-mel features ...")
     features = precompute_features(processor, clips, batch_size=32)
@@ -1069,7 +1021,6 @@ def main():
         )
     )
 
-    # Make sure an fp32 reference runs first for the accuracy comparison.
     requested = list(dict.fromkeys(args.configs))
     canonical = ["cpu_fp32", "gpu_fp32", "gpu_fp16", "onnx", "onnx_migraphx", "onnx_rocm"]
     ordered = [name for name in canonical if name in requested]
@@ -1120,7 +1071,6 @@ def main():
             accuracy["map_change"] = round(
                 accuracy["validation_map"] - ref_map, 6
             )
-        # Raw arrays are only in memory; remove before writing JSON.
         accuracy.pop("embeddings", None)
         accuracy.pop("embedding_track_ids", None)
         write_result(args.output_dir, args.machine, name, payload)

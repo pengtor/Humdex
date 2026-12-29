@@ -185,7 +185,6 @@ def main():
     val_ids = track_ids[val_positions]
     val_embeddings = embeddings[val_positions]
 
-    # Count tags on the training split only, then hold out a deterministic 30%.
     tag_counts = defaultdict(int)
     for track_id in train_ids:
         for tag in tags_by_id.get(track_id, []):
@@ -203,7 +202,6 @@ def main():
     genre_texts = [genre.lower() for genre in genres]
     genre_to_index = {genre.lower(): i for i, genre in enumerate(genres)}
 
-    # Build a unique label bank. Tags that equal a genre share its label.
     label_texts = list(genre_texts)
     label_index = {text: i for i, text in enumerate(label_texts)}
     tag_to_index = {}
@@ -240,7 +238,6 @@ def main():
     )
     query_embedding_by_text = dict(zip(unique_queries, query_embeddings))
 
-    # Validation probe: held-out tags versus seen tags on the validation split.
     all_val_ids = {int(track_id) for track_id in val_ids}
     probe_queries = build_tag_queries(
         val_ids,

@@ -190,8 +190,6 @@ def main():
                         model, processor, clips, device
                     )
                 else:
-                    # Load each file once, then embed its three 10s windows
-                    # together (3 * batch_size audio inputs in one forward pass).
                     clips = []
                     for track_id in batch_ids:
                         clips.extend(load_chunk_clips(track_id, subset=args.subset))

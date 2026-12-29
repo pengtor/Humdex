@@ -17,7 +17,6 @@ def main():
     print(f"gfx target: {getattr(props, 'gcnArchName', 'unknown')}")
     print(f"Memory: {total / 1024**3:.1f} GiB total, {free / 1024**3:.1f} GiB free")
 
-    # Tiny allocation to prove the device actually runs kernels.
     x = torch.ones(1024, device="cuda")
     print(f"Smoke test sum: {x.sum().item():.0f}")
 
