@@ -1,4 +1,3 @@
-# Shared Windows cache if it exists, otherwise the normal user HF cache.
 export HF_HOME := env_var_or_default("HF_HOME", `if [ -d /mnt/windows/hf_cache ]; then echo /mnt/windows/hf_cache; else echo "$HOME/.cache/huggingface"; fi`)
 
 FIXED_MODEL := "openmirlab/larger_clap_music"
@@ -11,15 +10,12 @@ PROMPT_MODE := "ensemble"
 BEST_MODEL := "openmirlab/larger_clap_music"
 BEST_EMBEDDINGS := "data/processed/chunks_larger_fixed/embeddings_max.npy"
 
-# Run the Gradio demo locally.
 app *args:
     uv run --extra app python app/app.py {{args}}
 
-# Build compact demo assets for Hugging Face Spaces.
 demo-assets *args:
     uv run python scripts/build_demo_assets.py {{args}}
 
-# Existing Phase 2-3 commands.
 embed *args:
     uv run python scripts/embed_audio.py {{args}}
 
@@ -35,7 +31,6 @@ eval *args:
 compare *args:
     uv run python scripts/compare_runs.py {{args}}
 
-# Phase 4 setup: embed the corrected checkpoint as start/middle/end chunks once.
 fixed-chunks:
     uv run python scripts/embed_audio.py \
         --model {{FIXED_MODEL}} \
@@ -44,7 +39,6 @@ fixed-chunks:
         --batch-size 8 \
         --save-every 100
 
-# Build the three pooled indexes from the saved chunk embeddings.
 fixed-indexes:
     uv run python scripts/build_index.py \
         --chunks {{FIXED_CHUNKS}} \
@@ -62,7 +56,6 @@ fixed-indexes:
         --output {{FIXED_DIR}}/faiss_max.index \
         --save-embeddings {{FIXED_DIR}}/embeddings_max.npy
 
-# Experiment 1: query prompt templates on validation (no re-embedding).
 exp1-prompts:
     for mode in raw music sounds this-track ensemble; do \
         uv run python scripts/evaluate.py \
@@ -73,7 +66,6 @@ exp1-prompts:
             --run-name prompt_$mode; \
     done
 
-# Experiment 2: chunk pooling on validation (run after fixed-chunks and fixed-indexes).
 exp2-pooling:
     for pool in middle mean max; do \
         uv run python scripts/evaluate.py \
@@ -84,8 +76,6 @@ exp2-pooling:
             --run-name chunk_$pool; \
     done
 
-# Experiment 3: embed the second CLAP model. Use --clip-mode middle only if the
-# best chunk setting is middle; otherwise keep chunks.
 exp3-embed clip="chunks":
     uv run python scripts/embed_audio.py \
         --model {{ALT_MODEL}} \
@@ -94,7 +84,6 @@ exp3-embed clip="chunks":
         --batch-size 8 \
         --save-every 100
 
-# Recovery path used when only validation audio is available.
 exp3-embed-validation:
     uv run python scripts/embed_audio.py \
         --model {{ALT_MODEL}} \
@@ -132,7 +121,6 @@ exp3-evaluate pool=BEST_POOL prompt=PROMPT_MODE:
         --prompt-mode {{prompt}} \
         --run-name alt_model_{{pool}}_{{prompt}}
 
-# Experiment 4: train the linear adapter on the best base setup.
 exp4-adapter embeddings=BEST_EMBEDDINGS model=BEST_MODEL prompt=PROMPT_MODE:
     uv run python scripts/train_adapter.py \
         --embeddings {{embeddings}} \
@@ -146,26 +134,21 @@ exp4-adapter embeddings=BEST_EMBEDDINGS model=BEST_MODEL prompt=PROMPT_MODE:
         --prompt-mode {{prompt}} \
         --run-name adapter_linear
 
-# Run the test split once for the original baseline and the final best setup.
 final-report *args:
     uv run python scripts/final_report.py {{args}}
 
-# Phase 5: ROCm GPU dev shell (RX 7900 XTX). Run `just gpu-shell` for a shell.
 gpu-shell:
     nix develop .#gpu
 
-# Verify PyTorch sees the 7900 XTX (device name, HIP version, memory).
 gpu-check:
     nix develop .#gpu -c python scripts/check_gpu.py
 
-# Benchmark inference configs; CPU defaults, bench-gpu runs in the ROCm shell.
 bench *args:
     uv run python scripts/benchmark.py {{args}}
 
 bench-gpu *args:
     nix develop .#gpu -c python scripts/benchmark.py {{args}}
 
-# Scaling demo: embed fma_medium (25k tracks) on the GPU.
 embed-medium-gpu *args:
     nix develop .#gpu -c python scripts/embed_audio.py \
         --subset medium \
@@ -175,14 +158,10 @@ embed-medium-gpu *args:
         --output-dir data/processed/fma_medium_gpu \
         {{args}}
 
-# Docker images: CPU for search/eval, ROCm for GPU benchmarks.
 docker-build:
     docker build -t humdex:cpu .
     docker build -f Dockerfile.rocm -t humdex:rocm .
 
-# Run text search in the CPU container. Mount data/processed and the resolved
-# data/raw symlink target separately (never mount data/ itself, because the
-# data/raw symlink would be dangling inside the container).
 docker-search query *args:
     docker run --rm \
         -v "{{justfile_directory()}}/data/processed:/app/data/processed:ro" \
@@ -192,7 +171,6 @@ docker-search query *args:
         humdex:cpu \
         python scripts/search.py "{{query}}" {{args}}
 
-# Run evaluation in the CPU container.
 docker-eval *args:
     docker run --rm \
         -v "{{justfile_directory()}}/data/processed:/app/data/processed:ro" \
@@ -202,7 +180,6 @@ docker-eval *args:
         humdex:cpu \
         python scripts/evaluate.py {{args}}
 
-# Run benchmarks in the ROCm container with the AMD GPU passed through.
 docker-bench *args:
     docker run --rm \
         --device=/dev/kfd --device=/dev/dri \
