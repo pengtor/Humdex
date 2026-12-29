@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Humdex</title>
+  <meta name="description" content="Humdex: text-to-music search. Describe a sound and get playable matching tracks from FMA small — live in your browser.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="brand-row">
+        <span class="crate-mark" aria-hidden="true">H</span>
+        <h1>Humdex</h1>
+      </div>
+      <p class="pitch">Describe a sound. Dig up the closest tracks from FMA small.</p>
+
+      <form id="search-form" class="search-bar" role="search">
+        <label class="sr-only" for="query-input">Search music</label>
+        <input
+          id="query-input"
+          name="q"
+          type="search"
+          placeholder="e.g. dreamy synths, chill acoustic guitar…"
+          autocomplete="off"
+          spellcheck="false"
+          enterkeyhint="search"
+        >
+        <button type="submit" class="search-button">Search</button>
+      </form>
+      <p class="search-note">Searching 800 held-out tracks · model runs in your browser.</p>
+
+      <div id="model-loader" class="model-loader" aria-live="polite">
+        <div class="loader-row">
+          <span id="model-status" class="loader-status">Loading CLAP text encoder…</span>
+          <span id="model-bytes" class="loader-bytes"></span>
+        </div>
+        <div
+          id="progressbar"
+          class="progress-track"
+          role="progressbar"
+          aria-label="Model download progress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div id="model-progress" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="query-chips" class="chips" role="group" aria-label="Example queries"></div>
+    </header>
+
+    <main>
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="section-head">
+          <h2 id="results-title">Results</h2>
+          <span id="results-mode" class="results-mode"></span>
+        </div>
+        <p id="results-sub" class="results-sub" aria-live="polite"></p>
+        <ol id="results" class="results"></ol>
+        <p id="results-empty" class="empty" hidden></p>
+      </section>
+
+      <section class="panel" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol class="pipeline">
+          <li><span class="step-label">Text</span><span class="step-detail">your description</span></li>
+          <li><span class="step-label">CLAP</span><span class="step-detail">text encoder in your browser</span></li>
+          <li><span class="step-label">Vector</span><span class="step-detail">512-d ensemble embedding</span></li>
+          <li><span class="step-label">Nearest songs</span><span class="step-detail">dot product over 800 tracks</span></li>
+        </ol>
+        <p class="hint">
+          The best setup encodes each query with four prompt templates, averages
+          the normalized embeddings and searches 800 held-out test-track vectors.
+          A linear adapter was trained on the audio side; the vectors in
+          <code>embeddings.bin</code> already include it, so the query encoder is
+          pure CLAP text. Live search runs in WebAssembly via
+          <code>transformers.js 4.4.0</code> from jsDelivr; the example chips use
+          precomputed results so they work instantly while the model downloads.
+        </p>
+      </section>
+
+      <section class="panel" aria-labelledby="scores-title">
+        <h2 id="scores-title">Results that convinced us</h2>
+
+        <h3>Phase 4: best setup vs baseline</h3>
+        <p class="hint">Test split, 33 queries. Random baseline: P@10 0.1012, mAP 0.1083.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Setup</th>
+                <th class="num">P@10</th>
+                <th class="num">mAP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Baseline (original checkpoint, raw prompt)</td>
+                <td class="num">0.0939</td>
+                <td class="num">0.1116</td>
+              </tr>
+              <tr>
+                <td><strong>Best</strong> (corrected checkpoint, ensemble prompt, max-pooling, adapter)</td>
+                <td class="num"><strong>0.5273</strong></td>
+                <td class="num"><strong>0.4211</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Phase 5: speed-up</h3>
+        <p class="hint">Ryzen 9 9950X + Radeon RX 7900 XTX (ROCm), validation split.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Config</th>
+                <th class="num">Model tracks/s</th>
+                <th class="num">Query p50</th>
+                <th class="num">End-to-end tracks/s</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CPU fp32</td>
+                <td class="num">15.3</td>
+                <td class="num">19.6 ms</td>
+                <td class="num">9.2</td>
+              </tr>
+              <tr>
+                <td><strong>ROCm GPU fp16</strong></td>
+                <td class="num"><strong>848.0 (≈55×)</strong></td>
+                <td class="num"><strong>3.4 ms</strong></td>
+                <td class="num"><strong>40.5 (≈4.4×)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        <a href="https://github.com/pengtor/Humdex" target="_blank" rel="noopener noreferrer">Humdex on GitHub</a>
+        · Built with CLAP, FAISS and FMA small.
+      </p>
+      <p class="credit">
+        Audio and metadata from the
+        <a href="https://github.com/mdeff/fma" target="_blank" rel="noopener noreferrer">Free Music Archive (FMA) small dataset</a>
+        by Michaël Defferrard et al. Tracks are distributed under Creative Commons
+        licenses; each result lists its artist and license. Follow each track's
+        license when reusing audio.
+      </p>
+    </footer>
+  </div>
+
+  <noscript>
+    <p class="noscript">This demo needs JavaScript enabled to show results.</p>
+  </noscript>
+
+  <script src="results.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
