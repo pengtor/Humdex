@@ -7,3 +7,10 @@ __pycache__/
 .ruff_cache/
 .pytest_cache/
 .mypy_cache/
+node_modules/
+space_static/audio/
+space_static/model/
+space_static/embeddings.bin
+space_static/tracks.json
+space_static/results.json
+space_static/results.js
