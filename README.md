@@ -225,3 +225,57 @@ just exp3-evaluate-validation max ensemble
 just exp4-adapter        # adapter training + validation evaluation
 just final-report        # test split, baseline vs final best
 ```
+
+## Performance
+
+Phase 5 adds a benchmark for inference configurations plus Docker images for
+CPU and AMD ROCm. Every configuration measures MP3 decoding (`DataLoader` with
+worker processes), model-only audio embedding throughput (precomputed log-mel
+inputs), single text-query latency, FAISS search latency, mean cosine similarity
+to fp32 embeddings, and validation mAP. Results are written to
+`eval/benchmarks/<machine>_<config>.json`.
+
+```bash
+just gpu-check                 # verify PyTorch sees the RX 7900 XTX (HIP/memory)
+just bench-gpu                 # CPU fp32, GPU fp32, GPU fp16, ONNX Runtime
+just docker-build              # hum:cpu and hum:rocm images
+just docker-bench              # same benchmark inside the ROCm container
+```
+
+Measured on the Ryzen 9 9950X + Radeon RX 7900 XTX (gfx1100, 24 GB, ROCm 6.4,
+PyTorch 2.9.1). Model-only throughput at batch size 32, single-query p50 with
+the ensemble prompt, validation mAP change versus fp32 reference. Values below
+are from the initial GPU-shell smoke run (4 tracks); rerun `just bench-gpu` to
+populate the full validation split in `eval/benchmarks/`.
+
+| Config | Tracks/sec | Query latency (p50 ms) | mAP change |
+|---|---:|---:|---:|
+| CPU fp32 (Ryzen 9 9950X) | 15.6 | 19.2 | 0.0000 (reference) |
+| GPU fp32 | 112.0 | 5.8 | 0.0000 (cosine 1.0000) |
+| GPU fp16 | 520.8 | 4.2 | ≈0.0000 (cosine 1.0000) |
+| ONNX Runtime (MIGraphX/ROCm EP) | not available | — | — |
+
+FAISS search latency on the 7,994-vector `faiss_max.index` is about 0.32 ms p50
+(0.33 ms p95), so retrieval is negligible compared with text encoding and audio
+embedding.
+
+Takeaways for AMD ROCm:
+
+- **PyTorch on ROCm speaks "cuda".** `torch.cuda.is_available()` is true and
+  the RX 7900 XTX reports 24 GB with HIP 6.4. Set `HIP_VISIBLE_DEVICES=0` so
+  code always picks the 7900 XTX (device 0), never the unsupported integrated
+  Radeon GPU (device 1).
+- **fp16 is the easiest speed win.** Moving the model to fp16 cut audio
+  embedding time roughly 5x and halved GPU memory, while embeddings stayed at
+  cosine ~1.0 to fp32 and validation mAP did not move. Batch sizes 32/64 keep
+  the GPU busy; once the model runs that fast, MP3 decoding and CPU mel
+  preprocessing become the bottleneck, which is why the benchmark uses a
+  multi-worker `DataLoader`.
+- **RDNA3 needs two stabilizers.** Eager attention (`attn_implementation="eager"`)
+  avoids PyTorch SDPA segfaults on gfx1100, and `TORCH_BLAS_PREFER_HIPBLASLT=0`
+  avoids hipBLASLt crashes. Both are set in the GPU dev shell, Docker image and
+  benchmark code.
+- **ONNX Runtime is not a drop-in GPU win here yet.** Standard `onnxruntime`
+  exposes only `CPUExecutionProvider` (no ROCm or MIGraphX EP for RDNA3 in this
+  build), so the benchmark records `status: "unavailable"` with the reason
+  instead of silently benchmarking CPU. ROCm PyTorch is the supported GPU path.
