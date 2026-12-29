@@ -17,7 +17,7 @@ from music_search_engine.data import (
     load_broken_ids,
     load_chunk_clips,
     load_middle_clip,
-    load_small_tracks,
+    load_tracks,
 )
 from music_search_engine.embeddings import save_array
 
@@ -45,6 +45,12 @@ def parse_args():
         choices=["middle", "chunks"],
         default="middle",
         help="'middle' saves one clip per track; 'chunks' saves start/middle/end.",
+    )
+    parser.add_argument(
+        "--subset",
+        choices=["small", "medium"],
+        default="small",
+        help="FMA subset to embed (middle aligns with the scaling demo).",
     )
     parser.add_argument(
         "--split",
@@ -78,7 +84,7 @@ def main():
     track_ids_path = output_dir / "track_ids.npy"
     meta_path = output_dir / "meta.json"
 
-    tracks = load_small_tracks()
+    tracks = load_tracks(args.subset)
     broken = load_broken_ids()
     all_track_ids = [
         int(track_id)
@@ -162,6 +168,7 @@ def main():
             "model": args.model,
             "clip_mode": args.clip_mode,
             "split": args.split,
+            "subset": args.subset,
             "sample_rate": SAMPLE_RATE,
             "clip_seconds": CLIP_SECONDS,
             "num_tracks": len(done_ids),
@@ -175,7 +182,10 @@ def main():
             for offset in range(0, len(remaining), args.batch_size):
                 batch_ids = remaining[offset : offset + args.batch_size]
                 if args.clip_mode == "middle":
-                    clips = [load_middle_clip(track_id) for track_id in batch_ids]
+                    clips = [
+                        load_middle_clip(track_id, args.subset)
+                        for track_id in batch_ids
+                    ]
                     batch_embeddings = embed_audio_batch(
                         model, processor, clips, device
                     )
@@ -184,7 +194,7 @@ def main():
                     # together (3 * batch_size audio inputs in one forward pass).
                     clips = []
                     for track_id in batch_ids:
-                        clips.extend(load_chunk_clips(track_id))
+                        clips.extend(load_chunk_clips(track_id, subset=args.subset))
                     flat = embed_audio_batch(model, processor, clips, device)
                     batch_embeddings = flat.reshape(len(batch_ids), 3, -1)
 

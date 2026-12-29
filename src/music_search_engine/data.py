@@ -10,19 +10,29 @@ from .config import (
     BROKEN_FILES,
     CHUNK_SECONDS,
     CLIP_SECONDS,
+    DATA_DIR,
     SAMPLE_RATE,
     TRACKS_CSV,
 )
 
+AUDIO_DIRS = {
+    "small": AUDIO_DIR,
+    "medium": DATA_DIR / "raw" / "fma_medium",
+}
+
+
+def load_tracks(subset="small"):
+    tracks = pd.read_csv(TRACKS_CSV, header=[0, 1], index_col=0)
+    return tracks[tracks[("set", "subset")] == subset]
+
 
 def load_small_tracks():
-    tracks = pd.read_csv(TRACKS_CSV, header=[0, 1], index_col=0)
-    return tracks[tracks[("set", "subset")] == "small"]
+    return load_tracks("small")
 
 
-def audio_path(track_id):
+def audio_path(track_id, subset="small"):
     name = f"{int(track_id):06d}"
-    return AUDIO_DIR / name[:3] / f"{name}.mp3"
+    return AUDIO_DIRS[subset] / name[:3] / f"{name}.mp3"
 
 
 def parse_tags(value):
@@ -56,8 +66,8 @@ def _target_samples(seconds):
     return int(seconds * SAMPLE_RATE)
 
 
-def load_middle_clip(track_id):
-    y, _ = librosa.load(audio_path(track_id), sr=SAMPLE_RATE, mono=True)
+def load_middle_clip(track_id, subset="small"):
+    y, _ = librosa.load(audio_path(track_id, subset), sr=SAMPLE_RATE, mono=True)
     target = _target_samples(CLIP_SECONDS)
     if len(y) <= target:
         return y.astype(np.float32)
@@ -66,13 +76,13 @@ def load_middle_clip(track_id):
     return y[start : start + target].astype(np.float32)
 
 
-def load_chunk_clips(track_id, seconds=CHUNK_SECONDS):
+def load_chunk_clips(track_id, seconds=CHUNK_SECONDS, subset="small"):
     """Load one track once, then return its start, middle and end clips.
 
     Short tracks reuse the available audio for all three chunks; this keeps
     the array shape (3, samples) without padding artificial silence.
     """
-    y, _ = librosa.load(audio_path(track_id), sr=SAMPLE_RATE, mono=True)
+    y, _ = librosa.load(audio_path(track_id, subset), sr=SAMPLE_RATE, mono=True)
     y = y.astype(np.float32)
     target = _target_samples(seconds)
     if len(y) <= target:

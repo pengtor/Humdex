@@ -1,8 +1,15 @@
 import os
 from pathlib import Path
 
-HF_HOME = "/mnt/windows/hf_cache"
-os.environ.setdefault("HF_HOME", HF_HOME)
+# Prefer the shared Windows cache when it exists, otherwise use the normal
+# per-user cache so fresh machines do not fail trying to create /mnt/windows.
+_DEFAULT_HF_HOME = Path("/mnt/windows/hf_cache")
+if not _DEFAULT_HF_HOME.parent.exists():
+    _DEFAULT_HF_HOME = Path.home() / ".cache" / "huggingface"
+os.environ.setdefault("HF_HOME", str(_DEFAULT_HF_HOME))
+HF_HOME = os.environ["HF_HOME"]
+# RDNA3 (RX 7900 XTX) workaround: hipBLASLt can segfault in PyTorch ROCm.
+os.environ.setdefault("TORCH_BLAS_PREFER_HIPBLASLT", "0")
 
 DATA_DIR = Path("data")
 METADATA_DIR = DATA_DIR / "raw" / "fma_metadata"

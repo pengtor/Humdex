@@ -16,10 +16,15 @@ PROMPT_TEMPLATES = {
 PROMPT_MODES = [*PROMPT_TEMPLATES, "ensemble"]
 
 
-def load_clap(model_name=MODEL_NAME):
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+def load_clap(model_name=MODEL_NAME, device=None):
+    if device is None:
+        device = "cuda" if torch.cuda.is_available() else "cpu"
     processor = ClapProcessor.from_pretrained(model_name)
-    model = ClapModel.from_pretrained(model_name).to(device)
+    # Eager attention avoids PyTorch SDPA segfaults on ROCm/RDNA3. It gives
+    # the same embeddings as SDPA within floating point noise.
+    model = ClapModel.from_pretrained(
+        model_name, attn_implementation="eager"
+    ).to(device)
     model.eval()
     return model, processor, device
 
@@ -28,9 +33,19 @@ def _pooler(output):
     return output.pooler_output if hasattr(output, "pooler_output") else output
 
 
+def _to_device(inputs, device, dtype=None):
+    """Move model inputs to the device; cast float tensors for fp16 models."""
+    moved = {}
+    for key, value in inputs.items():
+        if dtype is not None and value.is_floating_point():
+            value = value.to(dtype)
+        moved[key] = value.to(device)
+    return moved
+
+
 def embed_audio_batch(model, processor, clips, device):
     inputs = processor(audio=clips, sampling_rate=SAMPLE_RATE, return_tensors="pt")
-    inputs = {key: value.to(device) for key, value in inputs.items()}
+    inputs = _to_device(inputs, device, model.dtype)
 
     with torch.no_grad():
         output = model.get_audio_features(**inputs)
@@ -42,7 +57,7 @@ def embed_audio_batch(model, processor, clips, device):
 def embed_texts(model, processor, texts, device):
     """Embed a list of strings in one batch and L2-normalize each row."""
     inputs = processor(text=texts, return_tensors="pt", padding=True)
-    inputs = {key: value.to(device) for key, value in inputs.items()}
+    inputs = _to_device(inputs, device, model.dtype)
 
     with torch.no_grad():
         output = model.get_text_features(**inputs)
