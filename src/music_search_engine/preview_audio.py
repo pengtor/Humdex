@@ -17,7 +17,9 @@ def default_cache_dir():
     )
 
 
-def transcode_audio(source_path, target_path, track_label=None):
+def transcode_audio(
+    source_path, target_path, track_label=None, bitrate="128k", max_seconds=None
+):
     source = Path(source_path)
     target = Path(target_path)
     label = track_label or source.stem
@@ -46,7 +48,8 @@ def transcode_audio(source_path, target_path, track_label=None):
         "-c:a",
         "libmp3lame",
         "-b:a",
-        "128k",
+        bitrate,
+        *(["-t", str(max_seconds)] if max_seconds else []),
         "-f",
         "mp3",
         str(temp),
