@@ -3,10 +3,10 @@ import subprocess
 
 import pandas as pd
 
-from music_search_engine.clap import embed_text, load_clap
+from music_search_engine.clap import embed_query, load_clap
 from music_search_engine.data import audio_path, load_small_tracks
-from music_search_engine.embeddings import load_track_ids
-from music_search_engine.index import load_index, search_index
+from music_search_engine.index import search_index
+from music_search_engine.setups import SETUPS, get_setup, validate_setup
 
 
 def parse_args():
@@ -14,6 +14,14 @@ def parse_args():
         description="Search the FMA small index with text."
     )
     parser.add_argument("query", help="Text query")
+    parser.add_argument(
+        "--setup",
+        choices=sorted(SETUPS),
+        default="best",
+        help="Search setup: 'best' (Phase 4 corrected model, ensemble prompt, "
+        "adapter index) or 'baseline' (original Phase 2 checkpoint, raw "
+        "prompt, baseline index).",
+    )
     parser.add_argument("--k", type=int, default=10, help="Number of results.")
     parser.add_argument(
         "--play",
@@ -25,14 +33,13 @@ def parse_args():
 
 def main():
     args = parse_args()
+    setup = get_setup(args.setup)
+    index, track_ids = validate_setup(setup)
 
-    index = load_index()
-    track_ids = load_track_ids()
-    if index.ntotal != len(track_ids):
-        raise SystemExit("Index size does not match track_ids.npy. Rebuild the index.")
-
-    model, processor, device = load_clap()
-    query = embed_text(model, processor, args.query, device)
+    model, processor, device = load_clap(setup.model)
+    query = embed_query(
+        model, processor, args.query, device, setup.prompt_mode
+    )
     scores, positions = search_index(index, query, args.k)
 
     tracks = load_small_tracks()

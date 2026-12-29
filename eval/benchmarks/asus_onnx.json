@@ -7,15 +7,15 @@
   "split": "validation",
   "decode": {
     "tracks": 800,
-    "seconds": 7.344,
-    "tracks_per_sec": 108.93,
+    "seconds": 7.48,
+    "tracks_per_sec": 106.95,
     "workers": 8,
     "failed": 0
   },
   "faiss_latency": {
-    "p50_ms": 0.269,
-    "p95_ms": 0.272,
-    "mean_ms": 0.269,
+    "p50_ms": 0.312,
+    "p95_ms": 0.315,
+    "mean_ms": 0.313,
     "repeats": 200,
     "status": "ok",
     "index": "data/processed/chunks_larger_fixed/faiss_max.index",

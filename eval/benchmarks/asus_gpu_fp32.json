@@ -7,15 +7,15 @@
   "split": "validation",
   "decode": {
     "tracks": 800,
-    "seconds": 7.344,
-    "tracks_per_sec": 108.93,
+    "seconds": 7.48,
+    "tracks_per_sec": 106.95,
     "workers": 8,
     "failed": 0
   },
   "faiss_latency": {
-    "p50_ms": 0.269,
-    "p95_ms": 0.272,
-    "mean_ms": 0.269,
+    "p50_ms": 0.312,
+    "p95_ms": 0.315,
+    "mean_ms": 0.313,
     "repeats": 200,
     "status": "ok",
     "index": "data/processed/chunks_larger_fixed/faiss_max.index",
@@ -49,26 +49,26 @@
     {
       "batch_size": 8,
       "tracks": 128,
-      "seconds": 1.129,
-      "tracks_per_sec": 113.33
+      "seconds": 1.128,
+      "tracks_per_sec": 113.46
     },
     {
       "batch_size": 32,
       "tracks": 128,
-      "seconds": 1.165,
-      "tracks_per_sec": 109.83
+      "seconds": 1.162,
+      "tracks_per_sec": 110.12
     },
     {
       "batch_size": 64,
       "tracks": 128,
-      "seconds": 1.155,
-      "tracks_per_sec": 110.84
+      "seconds": 1.153,
+      "tracks_per_sec": 111.05
     }
   ],
   "query_latency_ms": {
-    "p50_ms": 5.066,
-    "p95_ms": 5.378,
-    "mean_ms": 5.063,
+    "p50_ms": 5.032,
+    "p95_ms": 5.918,
+    "mean_ms": 5.09,
     "repeats": 30,
     "prompt_mode": "ensemble"
   },
@@ -86,13 +86,13 @@
     "batch_size": 32,
     "tracks": 128,
     "workers": 8,
-    "seconds": 4.012,
-    "tracks_per_sec": 31.9
+    "seconds": 3.859,
+    "tracks_per_sec": 33.17
   },
   "bottleneck": "decode",
   "bottleneck_detail": {
-    "decode_tracks_per_sec": 108.93,
-    "best_model_only_tracks_per_sec": 113.33,
-    "pipeline_tracks_per_sec": 31.9
+    "decode_tracks_per_sec": 106.95,
+    "best_model_only_tracks_per_sec": 113.46,
+    "pipeline_tracks_per_sec": 33.17
   }
 }
