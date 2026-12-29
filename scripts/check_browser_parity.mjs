@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// Compare the JS search path (same transformers.js model + search-core.js used
-// by the static site) against the Python best setup over the 25 example queries.
 
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
