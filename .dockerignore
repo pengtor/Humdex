@@ -1,5 +1,6 @@
 # Datasets and precomputed embeddings are mounted as volumes, not copied.
 data/
+demo_assets/
 # Host virtualenv; images build their own environment.
 .venv/
 # Model/package caches and Python build noise should not enter image layers.

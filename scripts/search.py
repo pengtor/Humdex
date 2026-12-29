@@ -3,10 +3,8 @@ import subprocess
 
 import pandas as pd
 
-from music_search_engine.clap import embed_query, load_clap
-from music_search_engine.data import audio_path, load_small_tracks
-from music_search_engine.index import search_index
-from music_search_engine.setups import SETUPS, get_setup, validate_setup
+from music_search_engine.engine import SearchEngine
+from music_search_engine.setups import SETUPS
 
 
 def parse_args():
@@ -33,43 +31,28 @@ def parse_args():
 
 def main():
     args = parse_args()
-    setup = get_setup(args.setup)
-    index, track_ids = validate_setup(setup)
+    engine = SearchEngine(args.setup)
+    results = engine.search(args.query, args.k)
 
-    model, processor, device = load_clap(setup.model)
-    query = embed_query(
-        model, processor, args.query, device, setup.prompt_mode
-    )
-    scores, positions = search_index(index, query, args.k)
-
-    tracks = load_small_tracks()
-    rows = []
-    for rank, (score, position) in enumerate(zip(scores, positions), start=1):
-        if position < 0:
-            continue
-
-        track_id = int(track_ids[position])
-        rows.append(
-            {
-                "rank": rank,
-                "score": round(float(score), 4),
-                "track_id": f"{track_id:06d}",
-                "title": tracks.loc[track_id, ("track", "title")],
-                "artist": tracks.loc[track_id, ("artist", "name")],
-                "genre_top": tracks.loc[track_id, ("track", "genre_top")],
-                "path": str(audio_path(track_id)),
-            }
-        )
-
-    if not rows:
+    if not results:
         print("No results.")
         return
 
-    print(pd.DataFrame(rows).to_string(index=False), flush=True)
+    columns = [
+        "rank",
+        "score",
+        "track_id",
+        "title",
+        "artist",
+        "genre_top",
+        "path",
+    ]
+    frame = pd.DataFrame(results)[columns]
+    print(frame.to_string(index=False), flush=True)
 
     if args.play:
         try:
-            subprocess.run(["mpv", rows[0]["path"]], check=False)
+            subprocess.run(["mpv", results[0]["path"]], check=False)
         except FileNotFoundError:
             print("mpv not found. Add it to the dev shell or install it.")
 

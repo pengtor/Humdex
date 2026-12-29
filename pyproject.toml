@@ -17,6 +17,11 @@ dependencies = [
     "transformers>=5.26.0",
 ]
 
+[project.optional-dependencies]
+app = [
+    "gradio>=6.34.0",
+]
+
 [project.scripts]
 music-search-engine = "music_search_engine:main"
 

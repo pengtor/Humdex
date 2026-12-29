@@ -11,6 +11,14 @@ PROMPT_MODE := "ensemble"
 BEST_MODEL := "openmirlab/larger_clap_music"
 BEST_EMBEDDINGS := "data/processed/chunks_larger_fixed/embeddings_max.npy"
 
+# Run the Gradio demo locally.
+app *args:
+    uv run --extra app python app/app.py {{args}}
+
+# Build compact demo assets for Hugging Face Spaces.
+demo-assets *args:
+    uv run python scripts/build_demo_assets.py {{args}}
+
 # Existing Phase 2-3 commands.
 embed *args:
     uv run python scripts/embed_audio.py {{args}}
