@@ -1,0 +1,9 @@
+{
+  "name": "humdex-parity-check",
+  "private": true,
+  "type": "module",
+  "description": "Node dependencies for the Humdex browser/Python parity check.",
+  "dependencies": {
+    "@huggingface/transformers": "4.4.0"
+  }
+}
