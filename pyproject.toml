@@ -36,8 +36,6 @@ build-backend = "uv_build"
 [tool.uv.build-backend]
 module-name = "music_search_engine"
 
-# Install CPU-only PyTorch. The ROCm GPU dev shell (flake.nix) and ROCm Docker
-# image (Dockerfile.rocm) take PyTorch from their respective ROCm base envs.
 [[tool.uv.index]]
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
