@@ -88,9 +88,9 @@ def make_example_fn(engines, example):
 def build_demo(engines):
     search = make_search_fn(engines)
 
-    with gr.Blocks(title="Hum") as demo:
+    with gr.Blocks(title="Humdex") as demo:
         gr.Markdown(
-            "# Hum\n"
+            "# Humdex\n"
             "Text-to-music search over FMA small. Type a description and "
             "listen to the closest tracks."
         )

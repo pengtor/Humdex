@@ -1,8 +1,8 @@
-# Hum
+# Humdex
 
 Text-to-music search: describe a sound and get playable matching tracks from FMA small.
 
-![Hum demo placeholder](docs/demo.gif)
+![Humdex demo placeholder](docs/demo.gif)
 
 *Demo GIF placeholder — record `just app` and save it as `docs/demo.gif`.*
 

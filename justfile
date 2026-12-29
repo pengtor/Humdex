@@ -177,8 +177,8 @@ embed-medium-gpu *args:
 
 # Docker images: CPU for search/eval, ROCm for GPU benchmarks.
 docker-build:
-    docker build -t hum:cpu .
-    docker build -f Dockerfile.rocm -t hum:rocm .
+    docker build -t humdex:cpu .
+    docker build -f Dockerfile.rocm -t humdex:rocm .
 
 # Run text search in the CPU container. Mount data/processed and the resolved
 # data/raw symlink target separately (never mount data/ itself, because the
@@ -189,7 +189,7 @@ docker-search query *args:
         -v "$(readlink -f data/raw):/app/data/raw:ro" \
         -v "{{HF_HOME}}:/cache/huggingface" \
         -v "{{justfile_directory()}}/eval:/app/eval" \
-        hum:cpu \
+        humdex:cpu \
         python scripts/search.py "{{query}}" {{args}}
 
 # Run evaluation in the CPU container.
@@ -199,7 +199,7 @@ docker-eval *args:
         -v "$(readlink -f data/raw):/app/data/raw:ro" \
         -v "{{HF_HOME}}:/cache/huggingface" \
         -v "{{justfile_directory()}}/eval:/app/eval" \
-        hum:cpu \
+        humdex:cpu \
         python scripts/evaluate.py {{args}}
 
 # Run benchmarks in the ROCm container with the AMD GPU passed through.
@@ -213,5 +213,5 @@ docker-bench *args:
         -v "$(readlink -f data/raw):/app/data/raw:ro" \
         -v "{{HF_HOME}}:/cache/huggingface" \
         -v "{{justfile_directory()}}/eval:/app/eval" \
-        hum:rocm \
+        humdex:rocm \
         python scripts/benchmark.py {{args}}

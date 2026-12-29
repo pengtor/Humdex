@@ -55,7 +55,7 @@
             export TORCH_BLAS_PREFER_HIPBLASLT=0
             # Make src/ importable without a uv venv.
             export PYTHONPATH="$PWD/src''${PYTHONPATH:+:$PYTHONPATH}"
-            echo "Hum GPU shell: $(python --version 2>&1), HIP_VISIBLE_DEVICES=$HIP_VISIBLE_DEVICES"
+            echo "Humdex GPU shell: $(python --version 2>&1), HIP_VISIBLE_DEVICES=$HIP_VISIBLE_DEVICES"
           '';
         };
       };

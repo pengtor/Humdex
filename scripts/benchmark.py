@@ -1,4 +1,4 @@
-"""Benchmark Hum inference configurations (CPU/GPU fp32/fp16, ONNX Runtime).
+"""Benchmark Humdex inference configurations (CPU/GPU fp32/fp16, ONNX Runtime).
 
 Measures separately:
   (a) MP3 decoding + resampling (DataLoader with workers)
@@ -853,7 +853,7 @@ def run_onnx_config(name, args, data, processor, queries, common, state):
     print("  exporting audio and text encoders to ONNX ...")
     try:
         torch_model, _, _ = load_clap(args.model, device="cpu")
-        tmp_dir = tempfile.mkdtemp(prefix="hum_onnx_")
+        tmp_dir = tempfile.mkdtemp(prefix="humdex_onnx_")
         audio_path, text_path = export_onnx_models(
             torch_model, processor, data["features"], tmp_dir
         )

@@ -11,8 +11,8 @@ logger = logging.getLogger(__name__)
 def default_cache_dir():
     return Path(
         os.environ.get(
-            "HUM_AUDIO_CACHE_DIR",
-            Path(tempfile.gettempdir()) / "hum-audio-cache",
+            "HUMDEX_AUDIO_CACHE_DIR",
+            Path(tempfile.gettempdir()) / "humdex-audio-cache",
         )
     )
 

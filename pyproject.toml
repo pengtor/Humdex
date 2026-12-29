@@ -1,7 +1,7 @@
 [project]
-name = "music-search-engine"
+name = "humdex"
 version = "0.1.0"
-description = "Add your description here"
+description = "Text-to-music search with CLAP and FAISS"
 readme = "README.md"
 authors = [
     { name = "Nasria", email = "alfalahynasria@gmail.com" }
@@ -28,6 +28,9 @@ music-search-engine = "music_search_engine:main"
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "music_search_engine"
 
 # Install CPU-only PyTorch. The ROCm GPU dev shell (flake.nix) and ROCm Docker
 # image (Dockerfile.rocm) take PyTorch from their respective ROCm base envs.

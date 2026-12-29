@@ -1,4 +1,4 @@
-# ROCm GPU image for Hum search, evaluation and benchmarks.
+# ROCm GPU image for Humdex search, evaluation and benchmarks.
 # Base image: AMD's official ROCm PyTorch image already contains PyTorch built
 # with HIP (device is still "cuda" in PyTorch) and the ROCm runtime.
 FROM rocm/pytorch:latest
@@ -36,7 +36,7 @@ COPY README.md pyproject.toml ./
 COPY src ./src
 COPY scripts ./scripts
 COPY eval ./eval
-# Install Hum itself without touching the base image's PyTorch (`--no-deps`).
+# Install Humdex itself without touching the base image's PyTorch (`--no-deps`).
 RUN uv pip install --no-deps -e .
 # Default command; just docker-bench/docker-eval/docker-search override it.
 CMD ["python", "scripts/search.py", "--help"]

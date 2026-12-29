@@ -1,4 +1,4 @@
-# CPU image for Hum search and evaluation.
+# CPU image for Humdex search and evaluation.
 # Base image: Python 3.12 to match .python-version from the project.
 FROM python:3.12-slim
 # Copy the official uv binary into the image (no pip bootstrap needed).
