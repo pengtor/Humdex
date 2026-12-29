@@ -6,7 +6,7 @@
 
 Text-to-music search with CLAP embeddings, built and evaluated on the Free Music Archive.
 
-[**Live demo**](https://huggingface.co/spaces/<hf-username>/humdex) · [How it works](#how-it-works) · [Results](#results) · [Performance](#performance) · [Run it](#run-it-yourself)
+[**Live demo**](https://huggingface.co/spaces/pengtor/humdex) · [How it works](#how-it-works) · [Results](#results) · [Performance](#performance) · [Run it](#run-it-yourself)
 
 <img src="docs/images/hero.png" alt="Humdex search page with example queries" width="820">
 
