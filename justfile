@@ -172,11 +172,12 @@ docker-build:
     docker build -t hum:cpu .
     docker build -f Dockerfile.rocm -t hum:rocm .
 
-# Run text search in the CPU container. data/ and the HF cache are mounted
-# from the host; data/raw is mounted via its resolved symlink target.
-docker-search query args="":
+# Run text search in the CPU container. Mount data/processed and the resolved
+# data/raw symlink target separately (never mount data/ itself, because the
+# data/raw symlink would be dangling inside the container).
+docker-search query *args:
     docker run --rm \
-        -v "{{justfile_directory()}}/data:/app/data:ro" \
+        -v "{{justfile_directory()}}/data/processed:/app/data/processed:ro" \
         -v "$(readlink -f data/raw):/app/data/raw:ro" \
         -v "{{HF_HOME}}:/cache/huggingface" \
         -v "{{justfile_directory()}}/eval:/app/eval" \
@@ -184,9 +185,9 @@ docker-search query args="":
         python scripts/search.py "{{query}}" {{args}}
 
 # Run evaluation in the CPU container.
-docker-eval args="":
+docker-eval *args:
     docker run --rm \
-        -v "{{justfile_directory()}}/data:/app/data:ro" \
+        -v "{{justfile_directory()}}/data/processed:/app/data/processed:ro" \
         -v "$(readlink -f data/raw):/app/data/raw:ro" \
         -v "{{HF_HOME}}:/cache/huggingface" \
         -v "{{justfile_directory()}}/eval:/app/eval" \
@@ -194,14 +195,13 @@ docker-eval args="":
         python scripts/evaluate.py {{args}}
 
 # Run benchmarks in the ROCm container with the AMD GPU passed through.
-docker-bench args="":
+docker-bench *args:
     docker run --rm \
         --device=/dev/kfd --device=/dev/dri \
-        --group-add video --group-add render \
         --security-opt seccomp=unconfined \
         -e HIP_VISIBLE_DEVICES=0 \
         -e TORCH_BLAS_PREFER_HIPBLASLT=0 \
-        -v "{{justfile_directory()}}/data:/app/data:ro" \
+        -v "{{justfile_directory()}}/data/processed:/app/data/processed:ro" \
         -v "$(readlink -f data/raw):/app/data/raw:ro" \
         -v "{{HF_HOME}}:/cache/huggingface" \
         -v "{{justfile_directory()}}/eval:/app/eval" \

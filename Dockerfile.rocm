@@ -31,6 +31,8 @@ RUN uv pip install \
     "onnx"
 # Copy source and scripts; data/ and the Hugging Face cache are mounted at
 # runtime (see .dockerignore), never baked into the image.
+# README.md is needed by the build backend for project metadata.
+COPY README.md pyproject.toml ./
 COPY src ./src
 COPY scripts ./scripts
 COPY eval ./eval

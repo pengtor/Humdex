@@ -12,7 +12,8 @@ ENV PYTHONUNBUFFERED=1 \
 # All project paths are relative (data/..., eval/...), so work from the repo root.
 WORKDIR /app
 # Copy the lockfile and manifest first so dependency install is cached in a layer.
-COPY pyproject.toml uv.lock .python-version ./
+# README.md is needed by the build backend for project metadata.
+COPY pyproject.toml uv.lock .python-version README.md ./
 # Install locked runtime dependencies into /app/.venv (project not yet copied).
 RUN uv sync --frozen --no-dev --no-install-project
 # Copy only code and metadata needed at runtime; .dockerignore excludes data/,

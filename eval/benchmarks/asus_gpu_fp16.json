@@ -1,0 +1,98 @@
+{
+  "machine": "asus",
+  "config": "gpu_fp16",
+  "status": "ok",
+  "model": "openmirlab/larger_clap_music",
+  "prompt_mode": "ensemble",
+  "split": "validation",
+  "decode": {
+    "tracks": 800,
+    "seconds": 7.344,
+    "tracks_per_sec": 108.93,
+    "workers": 8,
+    "failed": 0
+  },
+  "faiss_latency": {
+    "p50_ms": 0.269,
+    "p95_ms": 0.272,
+    "mean_ms": 0.269,
+    "repeats": 200,
+    "status": "ok",
+    "index": "data/processed/chunks_larger_fixed/faiss_max.index",
+    "ntotal": 7994,
+    "dim": 512,
+    "k": 10
+  },
+  "notes": [],
+  "device": {
+    "device": "cuda",
+    "dtype": "float16",
+    "torch_version": "2.9.1",
+    "gpu_name": "AMD Radeon RX 7900 XTX",
+    "gfx": "gfx1100",
+    "hip_version": "6.4.43484-9999",
+    "gpu_memory_total_gib": 23.98,
+    "gpu_memory_free_gib": 21.65,
+    "gpu_memory_allocated_gib": 0.481,
+    "gpu_memory_peak_gib": 1.56
+  },
+  "tracks": {
+    "decoded": 800,
+    "timing": 128
+  },
+  "batch_sizes": [
+    8,
+    32,
+    64
+  ],
+  "model_only": [
+    {
+      "batch_size": 8,
+      "tracks": 128,
+      "seconds": 0.2,
+      "tracks_per_sec": 640.59
+    },
+    {
+      "batch_size": 32,
+      "tracks": 128,
+      "seconds": 0.158,
+      "tracks_per_sec": 812.62
+    },
+    {
+      "batch_size": 64,
+      "tracks": 128,
+      "seconds": 0.158,
+      "tracks_per_sec": 807.99
+    }
+  ],
+  "query_latency_ms": {
+    "p50_ms": 3.535,
+    "p95_ms": 4.068,
+    "mean_ms": 3.611,
+    "repeats": 30,
+    "prompt_mode": "ensemble"
+  },
+  "accuracy": {
+    "validation_map": 0.347491,
+    "validation_precision_at_10": 0.456667,
+    "num_queries": 30,
+    "prompt_mode": "ensemble",
+    "reference_config": "cpu_fp32",
+    "compared_tracks": 800,
+    "mean_cosine_to_fp32": 0.999998,
+    "map_change": 1e-05
+  },
+  "pipeline": {
+    "batch_size": 32,
+    "tracks": 128,
+    "workers": 8,
+    "seconds": 3.316,
+    "tracks_per_sec": 38.6
+  },
+  "bottleneck": "decode",
+  "bottleneck_detail": {
+    "decode_tracks_per_sec": 108.93,
+    "best_model_only_tracks_per_sec": 812.62,
+    "pipeline_tracks_per_sec": 38.6
+  }
+}
