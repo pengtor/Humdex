@@ -1,0 +1,40 @@
+# ROCm GPU image for Hum search, evaluation and benchmarks.
+# Base image: AMD's official ROCm PyTorch image already contains PyTorch built
+# with HIP (device is still "cuda" in PyTorch) and the ROCm runtime.
+FROM rocm/pytorch:latest
+# Copy the official uv binary for installing Python packages.
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+# Pin to GPU 0 (RX 7900 XTX, not the unsupported integrated GPU), work around
+# hipBLASLt segfaults on RDNA3/gfx1100, keep the HF cache in the mounted volume,
+# and use unbuffered logs.
+ENV HIP_VISIBLE_DEVICES=0 \
+    TORCH_BLAS_PREFER_HIPBLASLT=0 \
+    HF_HOME=/cache/huggingface \
+    PYTHONUNBUFFERED=1
+# Work from the repo root so relative data/ and eval/ paths resolve.
+WORKDIR /app
+# Create a venv that can see the base image's ROCm PyTorch (we must not install
+# the CUDA-only PyTorch wheel from PyPI/lockfile on top of it).
+RUN uv venv --system-site-packages /opt/venv
+# Use the new venv for all subsequent python/uv commands.
+ENV VIRTUAL_ENV=/opt/venv \
+    PATH="/opt/venv/bin:$PATH"
+# Install the project's non-torch dependencies (torch comes from the base image).
+RUN uv pip install \
+    "transformers>=5.26.0" \
+    "librosa>=1.0.1" \
+    "faiss-cpu>=1.16.0" \
+    "pandas>=3.1.2" \
+    "matplotlib>=3.11.2" \
+    "tqdm>=4.70.1" \
+    "onnxruntime" \
+    "onnx"
+# Copy source and scripts; data/ and the Hugging Face cache are mounted at
+# runtime (see .dockerignore), never baked into the image.
+COPY src ./src
+COPY scripts ./scripts
+COPY eval ./eval
+# Install Hum itself without touching the base image's PyTorch (`--no-deps`).
+RUN uv pip install --no-deps -e .
+# Default command; just docker-bench/docker-eval/docker-search override it.
+CMD ["python", "scripts/search.py", "--help"]

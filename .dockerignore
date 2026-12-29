@@ -1,0 +1,19 @@
+# Datasets and precomputed embeddings are mounted as volumes, not copied.
+data/
+# Host virtualenv; images build their own environment.
+.venv/
+# Model/package caches and Python build noise should not enter image layers.
+.cache/
+**/__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+# VCS, Nix and local environment files are not needed in the image.
+.git/
+.direnv/
+.envrc
+result
+# Benchmark outputs and generated figures are local artifacts.
+eval/benchmarks/
+figures/

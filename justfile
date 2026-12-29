@@ -1,4 +1,5 @@
-export HF_HOME := env_var_or_default("HF_HOME", "/mnt/windows/hf_cache")
+# Shared Windows cache if it exists, otherwise the normal user HF cache.
+export HF_HOME := env_var_or_default("HF_HOME", `if [ -d /mnt/windows/hf_cache ]; then echo /mnt/windows/hf_cache; else echo "$HOME/.cache/huggingface"; fi`)
 
 FIXED_MODEL := "openmirlab/larger_clap_music"
 ALT_MODEL := "laion/clap-htsat-unfused"
@@ -140,3 +141,69 @@ exp4-adapter embeddings=BEST_EMBEDDINGS model=BEST_MODEL prompt=PROMPT_MODE:
 # Run the test split once for the original baseline and the final best setup.
 final-report *args:
     uv run python scripts/final_report.py {{args}}
+
+# Phase 5: ROCm GPU dev shell (RX 7900 XTX). Run `just gpu-shell` for a shell.
+gpu-shell:
+    nix develop .#gpu
+
+# Verify PyTorch sees the 7900 XTX (device name, HIP version, memory).
+gpu-check:
+    nix develop .#gpu -c python scripts/check_gpu.py
+
+# Benchmark inference configs; CPU defaults, bench-gpu runs in the ROCm shell.
+bench *args:
+    uv run python scripts/benchmark.py {{args}}
+
+bench-gpu *args:
+    nix develop .#gpu -c python scripts/benchmark.py {{args}}
+
+# Scaling demo: embed fma_medium (25k tracks) on the GPU.
+embed-medium-gpu *args:
+    nix develop .#gpu -c python scripts/embed_audio.py \
+        --subset medium \
+        --model {{BEST_MODEL}} \
+        --clip-mode middle \
+        --batch-size 32 \
+        --output-dir data/processed/fma_medium_gpu \
+        {{args}}
+
+# Docker images: CPU for search/eval, ROCm for GPU benchmarks.
+docker-build:
+    docker build -t hum:cpu .
+    docker build -f Dockerfile.rocm -t hum:rocm .
+
+# Run text search in the CPU container. data/ and the HF cache are mounted
+# from the host; data/raw is mounted via its resolved symlink target.
+docker-search query args="":
+    docker run --rm \
+        -v "{{justfile_directory()}}/data:/app/data:ro" \
+        -v "$(readlink -f data/raw):/app/data/raw:ro" \
+        -v "{{HF_HOME}}:/cache/huggingface" \
+        -v "{{justfile_directory()}}/eval:/app/eval" \
+        hum:cpu \
+        python scripts/search.py "{{query}}" {{args}}
+
+# Run evaluation in the CPU container.
+docker-eval args="":
+    docker run --rm \
+        -v "{{justfile_directory()}}/data:/app/data:ro" \
+        -v "$(readlink -f data/raw):/app/data/raw:ro" \
+        -v "{{HF_HOME}}:/cache/huggingface" \
+        -v "{{justfile_directory()}}/eval:/app/eval" \
+        hum:cpu \
+        python scripts/evaluate.py {{args}}
+
+# Run benchmarks in the ROCm container with the AMD GPU passed through.
+docker-bench args="":
+    docker run --rm \
+        --device=/dev/kfd --device=/dev/dri \
+        --group-add video --group-add render \
+        --security-opt seccomp=unconfined \
+        -e HIP_VISIBLE_DEVICES=0 \
+        -e TORCH_BLAS_PREFER_HIPBLASLT=0 \
+        -v "{{justfile_directory()}}/data:/app/data:ro" \
+        -v "$(readlink -f data/raw):/app/data/raw:ro" \
+        -v "{{HF_HOME}}:/cache/huggingface" \
+        -v "{{justfile_directory()}}/eval:/app/eval" \
+        hum:rocm \
+        python scripts/benchmark.py {{args}}
