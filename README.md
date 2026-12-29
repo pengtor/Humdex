@@ -97,7 +97,7 @@ Ryzen 9 9950X vs Radeon RX 7900 XTX (ROCm), validation split.
 
 ---
 
-## Run it yourself
+## Run
 
 **Nix + uv**
 ```bash
