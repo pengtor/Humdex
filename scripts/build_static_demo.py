@@ -28,7 +28,6 @@ PREVIEW_SECONDS = 28
 EMBEDDING_DIM = 512
 
 EXAMPLE_QUERIES = [
-    # Genre queries
     "rock",
     "hip hop beat",
     "electronic",
@@ -37,7 +36,6 @@ EXAMPLE_QUERIES = [
     "instrumental",
     "international",
     "pop",
-    # Descriptive / mood / tag queries
     "chill acoustic guitar",
     "aggressive drums",
     "dreamy synths",
@@ -202,8 +200,6 @@ def main():
         f"and tracks.json"
     )
 
-    # Precompute the example queries over the same 800 test vectors using the
-    # Python best setup's ensemble text embeddings.
     query_embeddings = embed_queries(
         engine.model,
         engine.processor,
