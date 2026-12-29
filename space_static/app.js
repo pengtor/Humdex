@@ -86,9 +86,7 @@ function stopActiveAudio() {
   if (state.activeAudio) {
     try {
       state.activeAudio.pause();
-    } catch (_) {
-      /* ignore */
-    }
+    } catch (_) {}
     state.activeAudio = null;
   }
 }
@@ -373,9 +371,7 @@ async function loadLiveEngine() {
     try {
       const response = await fetch("model/manifest.json");
       if (response.ok) manifest = await response.json();
-    } catch (_) {
-      /* optional */
-    }
+    } catch (_) {}
     if (manifest.model_bytes) {
       state.modelBytes = manifest.model_bytes;
       els.status.textContent = "Loading CLAP text encoder…";

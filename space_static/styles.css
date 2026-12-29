@@ -84,8 +84,6 @@ input {
   padding: 2.6rem 0 2.4rem;
 }
 
-/* Hero / search */
-
 .hero {
   padding-bottom: 0.4rem;
 }
@@ -290,8 +288,6 @@ h1 {
   color: #17120a;
 }
 
-/* Results */
-
 .results-section {
   margin-top: 2rem;
 }
@@ -475,8 +471,6 @@ h3 {
   overflow-wrap: anywhere;
 }
 
-/* Custom compact player */
-
 .player {
   display: flex;
   align-items: center;
@@ -592,8 +586,6 @@ h3 {
   color: var(--muted);
 }
 
-/* Panels */
-
 .panel {
   margin-top: 1.35rem;
   padding: 1.35rem 1.45rem;
@@ -704,8 +696,6 @@ td strong {
   white-space: nowrap;
 }
 
-/* Footer */
-
 .footer {
   margin-top: 1.6rem;
   padding-top: 1rem;
@@ -728,8 +718,6 @@ td strong {
   margin: 1rem auto;
   color: var(--error);
 }
-
-/* Responsive */
 
 @media (max-width: 640px) {
   .page {

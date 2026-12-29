@@ -1,10 +1,3 @@
-// Shared search logic for the browser and the Node parity check.
-//
-// The Python "best" setup applies its linear adapter to the audio vectors
-// before indexing (see scripts/train_adapter.py), not to query text. So query
-// embedding here is only the CLAP text ensemble: embed each template, average
-// the normalized embeddings, then L2-normalize.
-
 export const PROMPT_TEMPLATES = [
   "{q}",
   "{q} music",
@@ -52,7 +45,6 @@ export async function embedQuery(query, tokenizer, model) {
   return normalizeVector(average);
 }
 
-// Convert a little-endian float16 ArrayBuffer (row-major vectors) to Float32Array.
 export function decodeFloat16(buffer) {
   const view = new DataView(buffer);
   const count = view.byteLength >> 1;
