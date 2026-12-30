@@ -102,10 +102,10 @@ Ryzen 9 9950X vs Radeon RX 7900 XTX (ROCm), validation split.
 **Nix + uv**
 ```bash
 git clone https://github.com/pengtor/Humdex.git && cd Humdex
-nix develop              # CPU shell (use .#gpu for ROCm)
+nix develop             
 uv sync
 just search "dreamy synths"
-just app                 # Gradio app on http://localhost:7860
+just app                
 ```
 
 **Docker**
@@ -119,7 +119,7 @@ You need FMA small and its metadata in `data/raw/` (see [`DATA.md`](DATA.md)). T
 
 **Static demo**
 ```bash
-just static-demo && just static-serve   # http://localhost:8000
+just static-demo && just static-serve  
 ```
 
 ---
